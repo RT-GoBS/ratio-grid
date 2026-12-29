@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>比率MIDIアプリ — Ratio MIDI Sequencer</title>
+  <title>比率MIDIアプリ v7 — Ratio MIDI Sequencer</title>
   <style>
     /* =====================================================================
        デザインシステム：シック・マット・エディトリアル
@@ -445,8 +445,8 @@
 
     /* 上段：比率アンカー＆範囲/中間バー */
     .lane-anchor {
-      height: 152px;
-      min-height: 152px;
+      height: 186px;
+      min-height: 186px;
       flex-shrink: 0;
     }
 
@@ -455,8 +455,8 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 12px 16px 10px 16px;
-      gap: 10px;
+      padding: 10px 16px 8px 16px;
+      gap: 7px;
       background-color: var(--bg-canvas);
     }
 
@@ -767,6 +767,219 @@
       box-shadow: 0 0 6px rgba(125, 143, 163, 0.7);
     }
 
+    /* 連符グリッド（桁限定）ステップ目盛り */
+    .range-step-ticks {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .range-step-tick {
+      position: absolute;
+      top: -4px;
+      bottom: -4px;
+      width: 1px;
+      background-color: var(--col-r1);
+      opacity: 0.55;
+      transform: translateX(-0.5px);
+    }
+    .range-step-tick.is-current {
+      width: 2px;
+      top: -6px;
+      bottom: -6px;
+      background-color: var(--text-main);
+      opacity: 0.95;
+    }
+
+    /* 追加機能1＆2：連符グリッド制御 ＆ 中間比率リアルタイム追従ストリップ */
+    .morph-live-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      height: 30px;
+      min-height: 30px;
+      padding-top: 2px;
+      border-top: 1px solid var(--border-subtle);
+      overflow: hidden;
+    }
+
+    .ratio-grid-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .ratio-grid-toggle {
+      height: 24px;
+      padding: 0 8px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-panel);
+      font-size: 10.5px;
+    }
+    .ratio-grid-toggle.active-gold {
+      border-color: var(--col-r1);
+      background-color: var(--col-r1-bg);
+      color: var(--col-r1);
+    }
+
+    .ratio-grid-select {
+      height: 24px;
+      padding: 0 6px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 2px;
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      outline: none;
+      cursor: pointer;
+    }
+    .ratio-grid-select:hover {
+      border-color: var(--col-r1);
+    }
+    .ratio-grid-select option {
+      background-color: var(--bg-panel);
+      color: var(--text-main);
+    }
+
+    .ratio-grid-max-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 2px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      white-space: nowrap;
+      transition: border-color 0.12s, background-color 0.12s, color 0.12s, opacity 0.12s;
+    }
+    .ratio-grid-max-wrap:hover {
+      border-color: var(--border-strong);
+      color: var(--text-sub);
+    }
+    .ratio-grid-max-wrap.is-active {
+      border-color: var(--col-r1);
+      background-color: var(--col-r1-bg);
+      color: var(--col-r1);
+    }
+    .ratio-grid-max-wrap.is-dimmed {
+      opacity: 0.65;
+    }
+    .ratio-grid-max-chip {
+      min-width: 24px;
+      height: 20px;
+      padding: 0 2px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: inherit;
+    }
+    .ratio-grid-max-wrap.is-active .ratio-grid-max-chip {
+      color: var(--col-r1);
+    }
+
+    .ratio-grid-step-info {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      padding: 2px 6px;
+      border-radius: 2px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+    .ratio-grid-step-info.is-active {
+      color: var(--col-r1);
+      border-color: var(--col-r1);
+      background-color: var(--col-r1-bg);
+      cursor: ns-resize;
+    }
+
+    .live-ratio-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      height: 26px;
+      padding: 0 10px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 2px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      overflow: hidden;
+    }
+    .live-ratio-strip.is-morphing {
+      border-color: var(--col-r1);
+    }
+    .live-ratio-strip.is-lfo {
+      border-color: var(--col-lfo);
+    }
+
+    .live-ratio-tag {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 2px;
+      background-color: var(--bg-input);
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+    .live-ratio-strip.is-morphing .live-ratio-tag {
+      background-color: var(--col-r1-bg);
+      color: var(--col-r1);
+    }
+    .live-ratio-strip.is-lfo .live-ratio-tag {
+      background-color: rgba(125, 143, 163, 0.22);
+      color: var(--col-lfo);
+    }
+
+    .live-ratio-label {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .live-ratio-value {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .live-ratio-strip.is-morphing .live-ratio-value {
+      color: var(--col-r1);
+    }
+    .live-ratio-strip.is-lfo .live-ratio-value {
+      color: var(--col-lfo);
+    }
+
+    .live-ratio-sep {
+      color: var(--border-strong);
+      font-size: 10px;
+    }
+
+    .live-ratio-tick-label {
+      font-size: 9.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .live-ratio-tick {
+      font-size: 11px;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     /* サブ基準バー（スリム 42px） */
     .lane-sub {
       height: 42px;
@@ -857,7 +1070,63 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
-      margin: 6px 0;
+      margin: 4px 0;
+    }
+
+    .lane-grid .lane-header {
+      padding: 8px 10px;
+    }
+
+    .preview-title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .preview-current-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 2px 5px;
+      border-radius: 2px;
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      min-width: 0;
+      overflow: hidden;
+      transition: border-color 0.14s, background-color 0.14s;
+    }
+    .preview-current-badge.is-morphing {
+      border-color: var(--col-r1);
+      background-color: var(--col-r1-bg);
+    }
+    .preview-current-badge.is-lfo {
+      border-color: var(--col-lfo);
+      background-color: rgba(125, 143, 163, 0.16);
+    }
+    .preview-current-lbl {
+      font-family: var(--font-sans);
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .preview-current-badge.is-morphing .preview-current-lbl {
+      color: var(--col-r1);
+    }
+    .preview-current-badge.is-lfo .preview-current-lbl {
+      color: var(--col-lfo);
+    }
+    .preview-current-val {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .layer-card {
@@ -1162,25 +1431,26 @@
       color: var(--col-r1);
     }
 
-    /* 右下アクションドック（現状の比率・試聴・MIDI書き出しを大きく配置） */
+    /* 右下アクションドック（比率1・比率2・現状の連符グリッド＋試聴・MIDI書き出し） */
     .inspector-footer {
       flex-shrink: 0;
-      padding: 12px;
+      padding: 10px 12px;
       background-color: var(--bg-bar);
       border-top: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
 
     .inspector-footer .status-preview-badge {
+      box-sizing: border-box;
       width: 100%;
       height: auto;
-      min-height: 44px;
+      min-height: 36px;
       margin-right: 0;
-      padding: 8px 10px;
+      padding: 6px 8px;
       justify-content: center;
-      font-size: 16px;
+      font-size: 14.5px;
       font-weight: 700;
       letter-spacing: 0.04em;
       text-align: center;
@@ -1190,18 +1460,213 @@
     }
 
     .tuplet-conv-line {
+      box-sizing: border-box;
       width: 100%;
-      padding: 4px 8px;
+      padding: 4px 7px;
       border-radius: 2px;
       background-color: var(--bg-canvas);
       border: 1px solid var(--border-subtle);
       color: var(--text-sub);
       font-family: var(--font-mono);
-      font-size: 10.5px;
-      line-height: 1.4;
+      font-size: 10px;
+      line-height: 1.35;
       text-align: center;
       word-break: break-all;
       white-space: normal;
+    }
+
+    /* 右下インスペクター：比率1・比率2・現状 3グリッド同時連符表示パネル */
+    .ratio-grids-panel {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 6px 7px;
+      border-radius: 2px;
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow: hidden;
+    }
+
+    .ratio-grids-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+      padding-bottom: 3px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .ratio-grids-title {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .live-morph-tag {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: right;
+    }
+    .ratio-grids-panel.is-morphing .live-morph-tag {
+      color: var(--col-r1);
+    }
+    .ratio-grids-panel.is-lfo .live-morph-tag {
+      color: var(--col-lfo);
+    }
+
+    .ratio-grid-row {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 4px 6px;
+      border-radius: 2px;
+      border: 1px solid var(--border-subtle);
+      border-left-width: 3px;
+      background-color: var(--bg-panel);
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+      overflow: hidden;
+      transition: border-color 0.14s, background-color 0.14s, opacity 0.14s;
+    }
+
+    .ratio-grid-row.row-r1 {
+      border-left-color: var(--col-r1);
+    }
+
+    .ratio-grid-row.row-r2 {
+      border-left-color: var(--col-range);
+    }
+    .ratio-grid-row.row-r2.is-inactive {
+      opacity: 0.62;
+    }
+
+    .ratio-grid-row.row-current {
+      border-color: var(--border-strong);
+      border-left-color: var(--text-main);
+      background-color: var(--bg-input);
+    }
+    .ratio-grid-row.row-current.is-morphing {
+      border-color: var(--col-r1);
+      border-left-color: var(--col-r1);
+      background-color: var(--col-r1-bg);
+    }
+    .ratio-grid-row.row-current.is-lfo {
+      border-color: var(--col-lfo);
+      border-left-color: var(--col-lfo);
+      background-color: rgba(125, 143, 163, 0.16);
+    }
+
+    .rg-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .rg-label-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .rg-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .row-r1 .rg-label { color: var(--col-r1); }
+    .row-r2 .rg-label { color: var(--col-range); }
+    .row-current .rg-label { color: var(--text-main); }
+    .row-current.is-morphing .rg-label { color: var(--col-r1); }
+    .row-current.is-lfo .rg-label { color: var(--col-lfo); }
+
+    .rg-micro-tag {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      font-weight: 700;
+      padding: 0 3px;
+      border-radius: 2px;
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .row-current .rg-micro-tag {
+      color: var(--text-sub);
+      border-color: var(--border-strong);
+    }
+    .row-current.is-morphing .rg-micro-tag {
+      color: var(--col-r1);
+      border-color: var(--col-r1);
+    }
+    .row-current.is-lfo .rg-micro-tag {
+      color: var(--col-lfo);
+      border-color: var(--col-lfo);
+    }
+
+    .rg-ratio {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      text-align: right;
+      word-break: break-all;
+      min-width: 0;
+    }
+    .row-r1 .rg-ratio { color: var(--col-r1); }
+    .row-r2 .rg-ratio { color: var(--col-range); }
+    .row-current .rg-ratio {
+      font-size: 13.5px;
+      color: var(--text-main);
+    }
+    .row-current.is-morphing .rg-ratio { color: var(--col-r1); }
+    .row-current.is-lfo .rg-ratio { color: var(--col-lfo); }
+
+    .rg-sub {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      column-gap: 6px;
+      row-gap: 1px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 9.5px;
+      color: var(--text-sub);
+      min-width: 0;
+    }
+
+    .rg-tuplet {
+      color: var(--text-sub);
+      word-break: break-all;
+    }
+    .row-current .rg-tuplet {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .rg-tick {
+      font-size: 9px;
+      color: var(--text-muted);
+      margin-left: auto;
+      word-break: break-all;
     }
 
     .inspector-footer-actions {
@@ -1213,7 +1678,7 @@
     .inspector-footer .tb-btn-play,
     .inspector-footer .tb-btn-export {
       width: 100%;
-      height: 44px;
+      height: 40px;
       justify-content: center;
       font-size: 13px;
       font-weight: 700;
@@ -1330,27 +1795,13 @@
 
         <div class="tb-sep"></div>
 
-        <button id="tupletGridBtn" class="tb-btn" data-tip="タイムラインに連符グリッド（1拍をN等分）を重ねて表示します（プレビュー専用）">
+        <button id="tupletGridBtn" class="tb-btn" data-tip="タイムラインに連符グリッド（1拍をN等分、最大100連）を重ねて表示します（プレビュー専用）">
           <span class="tb-dot"></span><span>連符</span>
         </button>
-        <div class="tb-field" id="tupletField" data-tip="連符グリッドの分割数N（auto＝比率1の合計値を自動選択）">
+        <div class="tb-field" id="tupletField" data-tip="連符グリッドの分割数N（自動＝現状比率の合計値、2〜100連まで対応。ホイール対応）">
           <label>N</label>
           <select id="tupletNSelect">
             <option value="auto" selected>自動</option>
-            <option value="3">3連</option>
-            <option value="4">4連</option>
-            <option value="5">5連</option>
-            <option value="6">6連</option>
-            <option value="7">7連</option>
-            <option value="8">8連</option>
-            <option value="9">9連</option>
-            <option value="10">10連</option>
-            <option value="11">11連</option>
-            <option value="12">12連</option>
-            <option value="13">13連</option>
-            <option value="14">14連</option>
-            <option value="15">15連</option>
-            <option value="16">16連</option>
           </select>
         </div>
         <span id="tupletStatusBadge" style="display:none;font-family:var(--font-mono);font-size:10px;font-weight:700;padding:2px 6px;border-radius:2px;border:1px solid var(--border-subtle);background:var(--bg-canvas);color:var(--text-sub);white-space:nowrap;" data-tip="最も近い連符グリッド線との最大ズレ（全音0tickなら完全一致）">—</span>
@@ -1452,6 +1903,7 @@
                 <div class="range-track-wrap" id="rangeTrackWrap" data-tip="クリック＆ドラッグ、またはホイールで位置を調整（Shiftで微調整）">
                   <div class="range-track" id="rangeTrack">
                     <div class="range-center-tick"></div>
+                    <div class="range-step-ticks" id="rangeStepTicks"></div>
                     <div class="range-fill" id="rangeFill" style="display:none;"></div>
                     <div class="range-mid-fill" id="rangeMidFill" style="width:50%;"></div>
                     <div class="range-lfo-dot" id="rangeLfoDot" data-tip="LFOの現在位置（範囲内）"></div>
@@ -1459,6 +1911,37 @@
                     <div class="range-handle" id="handleMax" style="display:none;" data-tip="LFOの上限（Max%）"></div>
                     <div class="range-handle mid-diamond" id="handleMid" style="left:50%;" data-tip="比率1〜2の間を直接指定（0〜100%）"></div>
                   </div>
+                </div>
+              </div>
+
+              <!-- 連符グリッド（桁限定）＆ 中間比率リアルタイム追従表示 -->
+              <div class="morph-live-row">
+                <div class="ratio-grid-ctrl">
+                  <button type="button" id="ratioGridBtn" class="tb-btn ratio-grid-toggle" data-tip="連符グリッド：中間ブレンドとLFOの動きを、限定した桁数または連符数上限（最大100連）の整数比の段だけに段階的に制限します">
+                    <span class="tb-dot"></span><span>連符グリッド</span>
+                  </button>
+                  <select id="ratioGridModeSelect" class="ratio-grid-select" data-tip="連符グリッドの制限方式（桁数モード、または連符数上限〜100連）を切り替えます">
+                    <option value="1digit" selected>1桁のみ (1–9)</option>
+                    <option value="small">小1桁 (1–5)</option>
+                    <option value="2digit">2桁まで (1–99)</option>
+                    <option value="3digit">3桁まで (1–999)</option>
+                    <option value="tuplet">連符上限 (〜100連)</option>
+                  </select>
+                  <div id="ratioGridMaxTupletWrap" class="ratio-grid-max-wrap is-dimmed" data-tip="連符数（比率要素の合計）の上限：2〜100連。ドラッグ・ホイール・ダブルクリックで変更（操作すると連符上限モードを有効化）">
+                    <span>上限</span>
+                    <span id="ratioGridMaxTupletChip" class="scrub-chip ratio-grid-max-chip">100</span>
+                    <span>連</span>
+                  </div>
+                  <span id="ratioGridStepInfo" class="ratio-grid-step-info" data-tip="連符グリッドON時の現在段 / 許容段数（中間モード時はホイールで1段ずつ移動）">OFF</span>
+                </div>
+
+                <div class="live-ratio-strip" id="liveRatioStrip" data-tip="プレビュー対象の「現状」比率（中間ブレンドやLFOの動きにそのまま追従）とtick上の実比率（4桁まで）">
+                  <span class="live-ratio-tag" id="liveRatioSource">R1固定</span>
+                  <span class="live-ratio-label">現状</span>
+                  <span class="live-ratio-value" id="liveRatioValue">2:1</span>
+                  <span class="live-ratio-sep">│</span>
+                  <span class="live-ratio-tick-label">tick</span>
+                  <span class="live-ratio-tick" id="liveRatioTick">320:160</span>
                 </div>
               </div>
             </div>
@@ -1490,7 +1973,13 @@
         <!-- 中段：プレビュー＆ベロシティ（LFOと高さ 1:1） -->
         <section class="lane lane-grid">
           <div class="lane-header">
-            <div class="lane-title">PREVIEW</div>
+            <div class="preview-title-block">
+              <div class="lane-title">PREVIEW</div>
+              <div class="preview-current-badge" id="previewCurrentBadge" data-tip="プレビュー画面は「現状」のリズム・比率を表示しています">
+                <span class="preview-current-lbl">現状</span>
+                <span class="preview-current-val" id="previewCurrentVal">2:1</span>
+              </div>
+            </div>
             <div class="layer-stack">
               <div class="layer-card r1 focused" id="layerCardR1" data-tip="R1レイヤーにフォーカス（クリックで切替）">
                 <div class="layer-card-top">
@@ -1569,8 +2058,44 @@
           </table>
         </div>
         <div class="inspector-footer">
-          <div id="statusPreviewBadge" class="status-preview-badge" data-tip="現在の設定表記：比率1 [ 選択区画番号 C サブ基準の比率 ]">2:1 [1C1:1]</div>
-          <div id="tupletConvLine" class="tuplet-conv-line" data-tip="四分音符1拍を基準にした連符換算表記">連符：3連符（2+1）</div>
+          <div id="statusPreviewBadge" class="status-preview-badge" data-tip="プレビュー中の「現状」設定表記：現状比率 [ 選択区画番号 C サブ基準の比率 ]">2:1 [1C1:1]</div>
+          <div id="ratioGridsPanel" class="ratio-grids-panel" data-tip="比率1・比率2・現状の3つを同時に連符グリッドとして数字で表示します（現状は中間・LFOにリアルタイム追従し、プレビュー画面に対応します）">
+            <div class="ratio-grids-head">
+              <span class="ratio-grids-title">連符グリッド</span>
+              <span id="liveMorphModeTag" class="live-morph-tag">R1固定</span>
+            </div>
+            <div id="gridRowR1" class="ratio-grid-row row-r1" data-tip="比率1（R1）の連符グリッド数値">
+              <div class="rg-top">
+                <span class="rg-label-wrap"><span class="rg-label">比率1</span></span>
+                <span id="gridR1RatioVal" class="rg-ratio">2:1</span>
+              </div>
+              <div class="rg-sub">
+                <span id="gridR1TupletVal" class="rg-tuplet">3連 (2+1)</span>
+                <span id="gridR1TickVal" class="rg-tick">320:160t</span>
+              </div>
+            </div>
+            <div id="gridRowR2" class="ratio-grid-row row-r2 is-inactive" data-tip="比率2（R2）の連符グリッド数値">
+              <div class="rg-top">
+                <span class="rg-label-wrap"><span class="rg-label">比率2</span><span id="gridR2OffTag" class="rg-micro-tag">OFF</span></span>
+                <span id="gridR2RatioVal" class="rg-ratio">1:1</span>
+              </div>
+              <div class="rg-sub">
+                <span id="gridR2TupletVal" class="rg-tuplet">2連 (1+1)</span>
+                <span id="gridR2TickVal" class="rg-tick">240:240t</span>
+              </div>
+            </div>
+            <div id="gridRowCurrent" class="ratio-grid-row row-current" data-tip="「現状」の連符グリッド数値（中間ブレンド・LFOに追従し、プレビュー画面に表示される比率）">
+              <div class="rg-top">
+                <span class="rg-label-wrap"><span class="rg-label">現状</span><span id="gridCurrentPreviewTag" class="rg-micro-tag">PREVIEW</span></span>
+                <span id="liveMorphRatioVal" class="rg-ratio">2:1</span>
+              </div>
+              <div class="rg-sub">
+                <span id="gridCurrentTupletVal" class="rg-tuplet">3連 (2+1)</span>
+                <span id="liveMorphTickVal" class="rg-tick">320:160t</span>
+              </div>
+            </div>
+          </div>
+          <div id="tupletConvLine" class="tuplet-conv-line" data-tip="現状・サブ基準・統合の連符換算表記">連符：3連符（2+1）</div>
           <div class="inspector-footer-actions">
             <button id="playBtn" class="tb-btn tb-btn-play" data-tip="試聴再生 / 停止（Spaceキー）">
               <span id="playIcon">▶</span><span id="playText">試聴</span>
@@ -1598,6 +2123,8 @@
       const PPQ = 480;
       const MIN_SEGS = 1;
       const MAX_SEGS = 8;
+      const MAX_TUPLET_LIMIT = 100;
+      const MAX_RATIO_CHIP = 99;
 
       // アプリ状態
       const state = {
@@ -1637,7 +2164,13 @@
         soundPresetR1: 'triangle',
         soundPresetSub: 'sine',
         tupletGridEnabled: false,
-        tupletNMode: 'auto', // 'auto' | '3'..'16'
+        tupletNMode: 'auto', // 'auto' | '2'..'100'
+
+        // 追加機能2：連符グリッド（桁限定 / 連符数上限スナップ）
+        ratioGridEnabled: false,
+        ratioGridMode: '1digit', // '1digit' (1-9) | 'small' (1-5) | '2digit' (1-99) | '3digit' (1-999) | 'tuplet' (sum <= ratioGridMaxTuplet)
+        ratioGridMaxTuplet: MAX_TUPLET_LIMIT, // 2..100連
+        lfoProbeT: null,
 
         velocitiesR1: [],
         velocitiesSub: [],
@@ -1652,6 +2185,7 @@
       };
 
       let computedNotes = [];
+      let computedCycleRatios = [];
       let totalLoopTicks = PPQ * 4;
 
       // スタンドアローン用：localStorageによる状態の自動保存・復元
@@ -1685,7 +2219,10 @@
             selectedR1Index: state.selectedR1Index,
             theme: state.theme,
             soundPresetR1: state.soundPresetR1,
-            soundPresetSub: state.soundPresetSub
+            soundPresetSub: state.soundPresetSub,
+            ratioGridEnabled: state.ratioGridEnabled,
+            ratioGridMode: state.ratioGridMode,
+            ratioGridMaxTuplet: state.ratioGridMaxTuplet
           };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
         } catch (err) {
@@ -1768,8 +2305,8 @@
 
       function syncRatioLengths() {
         const len = state.r1.length;
-        state.via = resizeArray(state.via, len, 2);
-        state.r2 = resizeArray(state.r2, len, 2);
+        if (state.via.length !== len) state.via = resizeArray(state.via, len, 2);
+        if (state.r2.length !== len) state.r2 = resizeArray(state.r2, len, 2);
       }
 
       function evalLfo(phase) {
@@ -1811,9 +2348,714 @@
         return state.r1.map((v, i) => v + (state.r2[i] - v) * clamped);
       }
 
+      // =====================================================================
+      // 追加機能1＆2：中間比率の整数化・連符グリッド（桁限定クオンタイズ）
+      // =====================================================================
+      function gcd2(a, b) {
+        let x = Math.abs(Math.round(a));
+        let y = Math.abs(Math.round(b));
+        while (y !== 0) {
+          const t = y;
+          y = x % y;
+          x = t;
+        }
+        return x || 1;
+      }
+
+      function gcdArray(arr) {
+        if (!arr || arr.length === 0) return 1;
+        return arr.reduce((acc, v) => gcd2(acc, v), Math.abs(Math.round(arr[0] || 1))) || 1;
+      }
+
+      function getRatioGridMaxDigit() {
+        switch (state.ratioGridMode) {
+          case 'small': return 5;
+          case '2digit': return 99;
+          case '3digit': return 999;
+          case 'tuplet': return Math.max(1, getRatioGridMaxTuplet() - 1);
+          case '1digit':
+          default: return 9;
+        }
+      }
+
+      function getRatioGridMaxTuplet() {
+        return Math.max(2, Math.min(MAX_TUPLET_LIMIT, Math.round(Number(state.ratioGridMaxTuplet) || MAX_TUPLET_LIMIT)));
+      }
+
+      function getRatioGridModeLabel() {
+        switch (state.ratioGridMode) {
+          case 'small': return '小1桁(1–5)';
+          case '2digit': return '2桁(1–99)';
+          case '3digit': return '3桁(1–999)';
+          case 'tuplet': return `〜${getRatioGridMaxTuplet()}連`;
+          case '1digit':
+          default: return '1桁(1–9)';
+        }
+      }
+
+      // 任意の連続重みを最大4桁までの既約整数比に変換（追従表示用）
+      function weightsToDisplayIntRatio(weights, maxVal = 9999) {
+        const safe = weights.map((w) => Math.max(0.001, Number(w) || 0.001));
+        let ints = safe.map((v) => Math.max(1, Math.round(v * 1000)));
+        let g = gcdArray(ints);
+        ints = ints.map((v) => Math.max(1, Math.round(v / g)));
+        const curMax = Math.max(...ints);
+        if (curMax > maxVal) {
+          const scale = maxVal / curMax;
+          ints = ints.map((v) => Math.max(1, Math.round(v * scale)));
+          g = gcdArray(ints);
+          ints = ints.map((v) => Math.max(1, Math.round(v / g)));
+        }
+        return ints;
+      }
+
+      // 連符グリッド（桁限定）：各要素が 1..maxDigit の既約整数比のうち最寄りの段へスナップ
+      function quantizeWeights(weights, maxDigit) {
+        const K = weights.length;
+        if (K <= 1) return [1];
+        const M = Math.max(1, Math.round(maxDigit));
+        const safe = weights.map((w) => Math.max(0.0001, Number(w) || 0.0001));
+        const sumW = safe.reduce((a, b) => a + b, 0) || 1;
+        const p = safe.map((w) => w / sumW);
+
+        let bestArr = null;
+        let bestErr = Infinity;
+        let bestSum = Infinity;
+
+        const evalCandidate = (cand) => {
+          let s = 0;
+          for (let i = 0; i < K; i++) s += cand[i];
+          if (s <= 0) return;
+          let err = 0;
+          for (let i = 0; i < K; i++) {
+            const d = (cand[i] / s) - p[i];
+            err += d * d;
+          }
+          if (err < bestErr - 1e-12 || (Math.abs(err - bestErr) <= 1e-12 && s < bestSum)) {
+            bestErr = err;
+            bestSum = s;
+            bestArr = cand.slice();
+          }
+        };
+
+        if (K === 2) {
+          if (M <= 120) {
+            const ratio = p[1] / Math.max(1e-9, p[0]);
+            for (let x = 1; x <= M; x++) {
+              const yIdeal = x * ratio;
+              const y0 = Math.max(1, Math.min(M, Math.floor(yIdeal)));
+              const y1 = Math.max(1, Math.min(M, Math.ceil(yIdeal)));
+              evalCandidate([x, y0]);
+              if (y1 !== y0) evalCandidate([x, y1]);
+            }
+            const invRatio = p[0] / Math.max(1e-9, p[1]);
+            for (let y = 1; y <= M; y++) {
+              const xIdeal = y * invRatio;
+              const x0 = Math.max(1, Math.min(M, Math.floor(xIdeal)));
+              const x1 = Math.max(1, Math.min(M, Math.ceil(xIdeal)));
+              evalCandidate([x0, y]);
+              if (x1 !== x0) evalCandidate([x1, y]);
+            }
+          } else {
+            const target = p[0] / Math.max(1e-9, p[1]);
+            let h0 = 0, h1 = 1, k0 = 1, k1 = 0;
+            let rem = target;
+            for (let iter = 0; iter < 32; iter++) {
+              const a = Math.floor(rem);
+              for (let m = 1; m <= a; m++) {
+                const hm = m * h1 + h0;
+                const km = m * k1 + k0;
+                if (hm > M || km > M) break;
+                if (hm >= 1 && km >= 1) evalCandidate([hm, km]);
+              }
+              const h2 = a * h1 + h0;
+              const k2 = a * k1 + k0;
+              if (h2 > M || k2 > M) break;
+              if (h2 >= 1 && k2 >= 1) evalCandidate([h2, k2]);
+              h0 = h1; h1 = h2;
+              k0 = k1; k1 = k2;
+              const frac = rem - a;
+              if (frac < 1e-10) break;
+              rem = 1 / frac;
+            }
+            evalCandidate([1, M]);
+            evalCandidate([M, 1]);
+            evalCandidate([1, 1]);
+          }
+        } else {
+          let maxIdx = 0;
+          for (let i = 1; i < K; i++) {
+            if (p[i] > p[maxIdx]) maxIdx = i;
+          }
+          const baseIndices = M <= 15 ? Array.from({ length: K }, (_, i) => i) : [maxIdx];
+          const cand = new Array(K);
+
+          for (const bi of baseIndices) {
+            const pBase = Math.max(1e-9, p[bi]);
+            for (let m = 1; m <= M; m++) {
+              const scale = m / pBase;
+              let overflow = false;
+              for (let i = 0; i < K; i++) {
+                const v = Math.round(p[i] * scale);
+                if (v > M) { overflow = true; break; }
+                cand[i] = Math.max(1, v);
+              }
+              if (!overflow) evalCandidate(cand);
+
+              if (M <= 9 && K <= 4 && bi === maxIdx) {
+                const floors = new Array(K);
+                const ceils = new Array(K);
+                for (let i = 0; i < K; i++) {
+                  const ideal = p[i] * scale;
+                  floors[i] = Math.max(1, Math.min(M, Math.floor(ideal)));
+                  ceils[i] = Math.max(1, Math.min(M, Math.ceil(ideal)));
+                }
+                const combos = 1 << K;
+                for (let mask = 0; mask < combos; mask++) {
+                  for (let i = 0; i < K; i++) {
+                    cand[i] = (mask & (1 << i)) ? ceils[i] : floors[i];
+                  }
+                  evalCandidate(cand);
+                }
+              }
+            }
+          }
+        }
+
+        if (!bestArr) bestArr = new Array(K).fill(1);
+        const g = gcdArray(bestArr);
+        return bestArr.map((v) => Math.max(1, Math.round(v / g)));
+      }
+
+      // 連符数上限（要素合計 <= maxSum）での最寄り既約整数比へスナップ（2〜8区間すべて厳密L2最適）
+      function quantizeWeightsBySum(weights, maxSum) {
+        const K = weights.length;
+        if (K <= 1) return [1];
+        const Smax = Math.max(K, Math.min(MAX_TUPLET_LIMIT, Math.round(maxSum)));
+        const safe = weights.map((w) => Math.max(0.0001, Number(w) || 0.0001));
+        const sumW = safe.reduce((a, b) => a + b, 0) || 1;
+        const p = safe.map((w) => w / sumW);
+
+        let bestArr = null;
+        let bestErr = Infinity;
+        let bestSum = Infinity;
+        const cand = new Array(K);
+        const target = new Array(K);
+
+        for (let S = K; S <= Smax; S++) {
+          let curSum = 0;
+          for (let i = 0; i < K; i++) {
+            target[i] = S * p[i];
+            const v = Math.max(1, Math.floor(target[i]));
+            cand[i] = v;
+            curSum += v;
+          }
+          // L2最適配分（Hamilton法）：不足分は (target - cand) 最大へ+1、超過分は cand>1 の最小へ-1
+          while (curSum < S) {
+            let bestI = 0;
+            let bestDiff = -Infinity;
+            for (let i = 0; i < K; i++) {
+              const diff = target[i] - cand[i];
+              if (diff > bestDiff) {
+                bestDiff = diff;
+                bestI = i;
+              }
+            }
+            cand[bestI]++;
+            curSum++;
+          }
+          while (curSum > S) {
+            let bestI = -1;
+            let bestDiff = Infinity;
+            for (let i = 0; i < K; i++) {
+              if (cand[i] <= 1) continue;
+              const diff = target[i] - cand[i];
+              if (diff < bestDiff) {
+                bestDiff = diff;
+                bestI = i;
+              }
+            }
+            if (bestI < 0) break;
+            cand[bestI]--;
+            curSum--;
+          }
+
+          let err = 0;
+          for (let i = 0; i < K; i++) {
+            const d = (cand[i] / S) - p[i];
+            err += d * d;
+          }
+          if (err < bestErr - 1e-12 || (Math.abs(err - bestErr) <= 1e-12 && S < bestSum)) {
+            bestErr = err;
+            bestSum = S;
+            bestArr = cand.slice();
+          }
+        }
+
+        if (!bestArr) bestArr = new Array(K).fill(1);
+        const g = gcdArray(bestArr);
+        return bestArr.map((v) => Math.max(1, Math.round(v / g)));
+      }
+
+      function quantizeWeightsActive(weights) {
+        if (state.ratioGridMode === 'tuplet') {
+          return quantizeWeightsBySum(weights, getRatioGridMaxTuplet());
+        }
+        return quantizeWeights(weights, getRatioGridMaxDigit());
+      }
+
+      let cachedMorphStepsKey = '';
+      let cachedMorphSteps = [];
+
+      // 現在の R1 → (VIA) → R2 経路上に出現する許容比率ステップ一覧を生成・キャッシュ
+      function getQuantizedMorphSteps() {
+        syncRatioLengths();
+        const maxTuplet = getRatioGridMaxTuplet();
+        const key = [
+          state.r1.join(','),
+          state.viaEnabled ? '1' : '0',
+          state.via.join(','),
+          state.r2Enabled ? '1' : '0',
+          state.r2.join(','),
+          state.ratioGridMode,
+          state.ratioGridMode === 'tuplet' ? String(maxTuplet) : ''
+        ].join('|');
+        if (key === cachedMorphStepsKey && cachedMorphSteps.length > 0) {
+          return cachedMorphSteps;
+        }
+
+        const K = state.r1.length;
+        const isTupletMode = state.ratioGridMode === 'tuplet';
+        const M = getRatioGridMaxDigit();
+
+        // 2区間（x:y）かつ 連符上限モード または 最大2桁までの桁モード：
+        // 線形区間上の既約整数比を解析的に全列挙し、100連符を含む全ステップを取りこぼさず生成
+        if (K === 2 && (isTupletMode || M <= 99)) {
+          const segments = state.viaEnabled
+            ? [
+                { a: state.r1, b: state.via, u0: 0, u1: 0.5 },
+                { a: state.via, b: state.r2, u0: 0.5, u1: 1 }
+              ]
+            : [{ a: state.r1, b: state.r2, u0: 0, u1: 1 }];
+
+          const rawPoints = [];
+          const pushPairOnSeg = (segList, x, y, a0, a1, b0, b1, u0, u1) => {
+            const denom = y * (b0 - a0) - x * (b1 - a1);
+            if (Math.abs(denom) < 1e-12) return;
+            const k = (x * a1 - y * a0) / denom;
+            if (k < -1e-9 || k > 1 + 1e-9) return;
+            const kc = Math.max(0, Math.min(1, k));
+            const u = u0 + kc * (u1 - u0);
+            segList.push({ key: `${x}:${y}`, weights: [x, y], u });
+          };
+
+          for (const seg of segments) {
+            const a0 = Math.max(0.0001, Number(seg.a[0]) || 1);
+            const a1 = Math.max(0.0001, Number(seg.a[1]) || 1);
+            const b0 = Math.max(0.0001, Number(seg.b[0]) || 1);
+            const b1 = Math.max(0.0001, Number(seg.b[1]) || 1);
+            const pA = a0 / (a0 + a1);
+            const pB = b0 / (b0 + b1);
+            const pMin = Math.min(pA, pB) - 1e-12;
+            const pMax = Math.max(pA, pB) + 1e-12;
+
+            const segList = [];
+            const qStart = quantizeWeightsActive([a0, a1]);
+            const qEnd = quantizeWeightsActive([b0, b1]);
+            segList.push({ key: qStart.join(':'), weights: qStart, u: seg.u0 });
+            segList.push({ key: qEnd.join(':'), weights: qEnd, u: seg.u1 });
+
+            if (Math.abs(pB - pA) > 1e-12) {
+              if (isTupletMode) {
+                for (let s = 2; s <= maxTuplet; s++) {
+                  const xMin = Math.max(1, Math.floor(pMin * s));
+                  const xMax = Math.min(s - 1, Math.ceil(pMax * s));
+                  for (let x = xMin; x <= xMax; x++) {
+                    const y = s - x;
+                    const p = x / s;
+                    if (p < pMin || p > pMax) continue;
+                    if (gcd2(x, y) !== 1) continue;
+                    pushPairOnSeg(segList, x, y, a0, a1, b0, b1, seg.u0, seg.u1);
+                  }
+                }
+              } else {
+                for (let x = 1; x <= M; x++) {
+                  for (let y = 1; y <= M; y++) {
+                    const p = x / (x + y);
+                    if (p < pMin || p > pMax) continue;
+                    if (gcd2(x, y) !== 1) continue;
+                    pushPairOnSeg(segList, x, y, a0, a1, b0, b1, seg.u0, seg.u1);
+                  }
+                }
+              }
+            }
+
+            segList.sort((p1, p2) => p1.u - p2.u);
+            for (const pt of segList) {
+              const prev = rawPoints[rawPoints.length - 1];
+              if (prev && prev.key === pt.key) {
+                // 端点の重複は端点側を優先しつつ平均位置を維持
+                if (pt.u === 0 || pt.u === 1) prev.u = pt.u;
+              } else {
+                rawPoints.push(pt);
+              }
+            }
+          }
+
+          const steps = rawPoints.map((pt, idx) => ({
+            key: pt.key,
+            weights: pt.weights,
+            tSnap: rawPoints.length === 1 ? 0.5 : (idx === 0 ? 0 : (idx === rawPoints.length - 1 ? 1 : pt.u)),
+            tStart: 0,
+            tEnd: 1
+          }));
+
+          for (let i = 0; i < steps.length; i++) {
+            steps[i].tStart = i === 0 ? 0 : (steps[i - 1].tSnap + steps[i].tSnap) / 2;
+            steps[i].tEnd = i === steps.length - 1 ? 1 : (steps[i].tSnap + steps[i + 1].tSnap) / 2;
+          }
+
+          cachedMorphStepsKey = key;
+          cachedMorphSteps = steps;
+          return steps;
+        }
+
+        // 3〜8区間、または3桁モード：高密度サンプリングで経路ステップを抽出
+        const SAMPLES = isTupletMode ? Math.max(400, Math.min(2000, maxTuplet * 16)) : 400;
+        const steps = [];
+        for (let i = 0; i <= SAMPLES; i++) {
+          const u = i / SAMPLES;
+          const rawW = interpWeights(u);
+          const qW = quantizeWeightsActive(rawW);
+          const rKey = qW.join(':');
+          const prev = steps[steps.length - 1];
+          if (prev && prev.key === rKey) {
+            prev.tEnd = u;
+          } else {
+            steps.push({
+              key: rKey,
+              weights: qW,
+              tStart: u,
+              tEnd: u,
+              tSnap: u
+            });
+          }
+        }
+        steps.forEach((st, idx) => {
+          if (steps.length === 1) st.tSnap = 0.5;
+          else if (idx === 0) st.tSnap = 0;
+          else if (idx === steps.length - 1) st.tSnap = 1;
+          else st.tSnap = (st.tStart + st.tEnd) / 2;
+        });
+
+        cachedMorphStepsKey = key;
+        cachedMorphSteps = steps;
+        return steps;
+      }
+
+      // 連続モーフィング位置 rawT (0..1) を、連符グリッド設定を踏まえた実効比率へ解決
+      function resolveMorphAt(rawT) {
+        const clampedT = Math.max(0, Math.min(1, rawT));
+        if (!state.r2Enabled) {
+          const w = state.r1.slice();
+          return {
+            rawT: 0,
+            effectiveT: 0,
+            weights: w,
+            displayRatio: state.r1.map((v) => Math.max(1, Math.round(Number(v) || 1))),
+            quantized: false,
+            stepIndex: 0,
+            stepCount: 1
+          };
+        }
+
+        if (state.ratioGridEnabled) {
+          const steps = getQuantizedMorphSteps();
+          let hitIdx = 0;
+          let lo = 0;
+          let hi = steps.length - 1;
+          while (lo <= hi) {
+            const mid = (lo + hi) >> 1;
+            const st = steps[mid];
+            if (clampedT < st.tStart - 1e-12) {
+              hi = mid - 1;
+            } else if (clampedT > st.tEnd + 1e-12) {
+              lo = mid + 1;
+            } else {
+              hitIdx = mid;
+              lo = hi + 1;
+              break;
+            }
+          }
+          if (hitIdx === 0 && steps.length > 1 && clampedT > steps[0].tEnd + 1e-12) {
+            hitIdx = Math.max(0, Math.min(steps.length - 1, lo));
+            if (hitIdx > 0 && Math.abs(clampedT - steps[hitIdx - 1].tSnap) < Math.abs(clampedT - steps[hitIdx].tSnap)) {
+              hitIdx--;
+            }
+          }
+          const step = steps[hitIdx];
+          return {
+            rawT: clampedT,
+            effectiveT: step.tSnap,
+            weights: step.weights.slice(),
+            displayRatio: step.weights.slice(),
+            quantized: true,
+            stepIndex: hitIdx,
+            stepCount: steps.length
+          };
+        }
+
+        const w = interpWeights(clampedT);
+        return {
+          rawT: clampedT,
+          effectiveT: clampedT,
+          weights: w,
+          displayRatio: weightsToDisplayIntRatio(w, 9999),
+          quantized: false,
+          stepIndex: -1,
+          stepCount: 0
+        };
+      }
+
+      // 現在のリアルタイム追従状態（MID / LFO / R1固定）を取得
+      function getCurrentLiveMorph() {
+        const periodTicks = state.periodBeats * PPQ;
+        if (!state.r2Enabled) {
+          const res = resolveMorphAt(0);
+          return {
+            ...res,
+            mode: 'fixed',
+            sourceLabel: 'R1固定',
+            tickRatio: allocateExactTicks(periodTicks, res.weights)
+          };
+        }
+        if (state.morphMode === 'mid') {
+          const res = resolveMorphAt(state.midPos / 100);
+          const pct = Math.round(res.effectiveT * 100);
+          return {
+            ...res,
+            mode: 'mid',
+            sourceLabel: res.quantized ? `MID ${pct}% · ${getRatioGridModeLabel()}` : `MID ${pct}%`,
+            tickRatio: allocateExactTicks(periodTicks, res.weights)
+          };
+        }
+        // range (LFO) モード
+        const normT = state.isPlaying
+          ? (totalLoopTicks > 0 ? (state.playheadTick / totalLoopTicks) : 0)
+          : (state.lfoProbeT !== null ? state.lfoProbeT : 0);
+        const phase = normT * state.lfoRate;
+        const raw = evalLfo(phase);
+        const lfoVal = 0.5 + (raw - 0.5) * (state.lfoDepth / 100);
+        const rawT = (state.rangeMin + (state.rangeMax - state.rangeMin) * lfoVal) / 100;
+        const res = resolveMorphAt(rawT);
+        const pct = Math.round(res.effectiveT * 100);
+        return {
+          ...res,
+          mode: 'lfo',
+          sourceLabel: res.quantized ? `LFO ${pct}% · ${getRatioGridModeLabel()}` : `LFO ${pct}%`,
+          tickRatio: allocateExactTicks(periodTicks, res.weights)
+        };
+      }
+
+      // 連符グリッドの簡潔な数字表記（比率1・比率2・現状の同時表示用）
+      function formatTupletGridShort(ratioArr, beats) {
+        const sum = ratioArr.reduce((a, b) => a + (Number(b) || 0), 0);
+        const plus = ratioArr.join('+');
+        const b = Math.max(1, Number(beats) || 1);
+        if (b === 1) {
+          return `${sum}連 (${plus})`;
+        } else if (sum % b === 0) {
+          return `${sum / b}連 (${plus}/${b}拍)`;
+        }
+        return `${b}拍${sum}連 (${plus})`;
+      }
+
+      // 現状表記バッジ（右下トップ）を更新
+      function updateStatusPreviewBadge(live) {
+        const badgeEl = document.getElementById('statusPreviewBadge');
+        if (!badgeEl) return;
+        const activeRatio = state.r2Enabled ? live.displayRatio : state.r1;
+        const curStr = activeRatio.join(':');
+        if (state.subEnabled) {
+          const segIdx = state.selectedR1Index % Math.max(1, activeRatio.length);
+          const segVal = activeRatio[segIdx];
+          // 手前（0〜segIdx）に同じ数値がいくつあるかを数えて出現順を出す
+          let occ = 0;
+          for (let i = 0; i <= segIdx; i++) {
+            if (activeRatio[i] === segVal) occ++;
+          }
+          const segHtml = occ > 1
+            ? `${segVal}<sub style="font-size:0.72em;line-height:0;vertical-align:-0.2em;opacity:0.85;">${occ}</sub>`
+            : `${segVal}`;
+          const subStr = state.sub.join(':');
+          badgeEl.innerHTML = `${curStr} [${segHtml}C${subStr}]`;
+        } else {
+          badgeEl.textContent = curStr;
+        }
+      }
+
+      // 追加機能1＆2のUI（右下の比率1・比率2・現状の3連符グリッド同時表示、追従ストリップ、PREVIEWヘッダ）を最新化
+      function updateLiveRatioDisplay() {
+        const live = getCurrentLiveMorph();
+        const periodTicks = state.periodBeats * PPQ;
+        const beats = Math.max(1, Number(state.periodBeats) || 1);
+
+        const r1RatioText = state.r1.join(':');
+        const r1TickText = allocateExactTicks(periodTicks, state.r1).join(':');
+        const r1TupletShort = formatTupletGridShort(state.r1, beats);
+
+        const r2RatioText = state.r2.join(':');
+        const r2TickText = allocateExactTicks(periodTicks, state.r2).join(':');
+        const r2TupletShort = formatTupletGridShort(state.r2, beats);
+
+        const curRatioText = live.displayRatio.join(':');
+        const curTickText = live.tickRatio.join(':');
+        const curTupletShort = formatTupletGridShort(live.displayRatio, beats);
+
+        // 右下トップの現状表記バッジも追従更新
+        updateStatusPreviewBadge(live);
+
+        // 連符グリッド制御UIの状態更新
+        const gridBtn = document.getElementById('ratioGridBtn');
+        const gridSel = document.getElementById('ratioGridModeSelect');
+        const maxTupletWrap = document.getElementById('ratioGridMaxTupletWrap');
+        const maxTupletChip = document.getElementById('ratioGridMaxTupletChip');
+        const stepInfo = document.getElementById('ratioGridStepInfo');
+        const curMaxTuplet = getRatioGridMaxTuplet();
+        if (gridBtn) gridBtn.classList.toggle('active-gold', state.ratioGridEnabled);
+        if (gridSel) {
+          gridSel.value = state.ratioGridMode;
+          const tupOpt = gridSel.querySelector('option[value="tuplet"]');
+          if (tupOpt) tupOpt.textContent = `連符上限 (〜${curMaxTuplet}連)`;
+        }
+        if (maxTupletChip) maxTupletChip.textContent = String(curMaxTuplet);
+        if (maxTupletWrap) {
+          const isTupletActive = state.ratioGridEnabled && state.ratioGridMode === 'tuplet';
+          maxTupletWrap.classList.toggle('is-active', isTupletActive);
+          maxTupletWrap.classList.toggle('is-dimmed', !isTupletActive);
+        }
+        if (stepInfo) {
+          if (!state.ratioGridEnabled) {
+            stepInfo.textContent = 'OFF';
+            stepInfo.classList.remove('is-active');
+          } else if (!state.r2Enabled) {
+            stepInfo.textContent = `${getRatioGridModeLabel()} (R2 OFF)`;
+            stepInfo.classList.remove('is-active');
+          } else {
+            stepInfo.textContent = `段 ${live.stepIndex + 1}/${live.stepCount}`;
+            stepInfo.classList.add('is-active');
+          }
+        }
+
+        // 上段RATIOレーン：現状追従ストリップ
+        const strip = document.getElementById('liveRatioStrip');
+        const srcEl = document.getElementById('liveRatioSource');
+        const valEl = document.getElementById('liveRatioValue');
+        const tickEl = document.getElementById('liveRatioTick');
+        if (strip) {
+          strip.classList.toggle('is-morphing', live.mode === 'mid');
+          strip.classList.toggle('is-lfo', live.mode === 'lfo');
+        }
+        if (srcEl) srcEl.textContent = live.sourceLabel;
+        if (valEl) valEl.textContent = curRatioText;
+        if (tickEl) tickEl.textContent = curTickText;
+
+        // PREVIEWレーンヘッダ：現状プレビューバッジ
+        const previewBadge = document.getElementById('previewCurrentBadge');
+        const previewVal = document.getElementById('previewCurrentVal');
+        if (previewBadge) {
+          previewBadge.classList.toggle('is-morphing', live.mode === 'mid');
+          previewBadge.classList.toggle('is-lfo', live.mode === 'lfo');
+        }
+        if (previewVal) previewVal.textContent = curRatioText;
+
+        // 右下インスペクター：比率1・比率2・現状 の3グリッド同時連符表示パネル
+        const panel = document.getElementById('ratioGridsPanel');
+        const modeTag = document.getElementById('liveMorphModeTag');
+        if (panel) {
+          panel.classList.toggle('is-morphing', live.mode === 'mid');
+          panel.classList.toggle('is-lfo', live.mode === 'lfo');
+        }
+        if (modeTag) modeTag.textContent = live.sourceLabel;
+
+        // 1) 比率1
+        const r1ValEl = document.getElementById('gridR1RatioVal');
+        const r1TupEl = document.getElementById('gridR1TupletVal');
+        const r1TckEl = document.getElementById('gridR1TickVal');
+        if (r1ValEl) r1ValEl.textContent = r1RatioText;
+        if (r1TupEl) r1TupEl.textContent = r1TupletShort;
+        if (r1TckEl) r1TckEl.textContent = `${r1TickText}t`;
+
+        // 2) 比率2
+        const r2RowEl = document.getElementById('gridRowR2');
+        const r2OffEl = document.getElementById('gridR2OffTag');
+        const r2ValEl = document.getElementById('gridR2RatioVal');
+        const r2TupEl = document.getElementById('gridR2TupletVal');
+        const r2TckEl = document.getElementById('gridR2TickVal');
+        if (r2RowEl) r2RowEl.classList.toggle('is-inactive', !state.r2Enabled);
+        if (r2OffEl) r2OffEl.style.display = state.r2Enabled ? 'none' : 'inline-block';
+        if (r2ValEl) r2ValEl.textContent = r2RatioText;
+        if (r2TupEl) r2TupEl.textContent = r2TupletShort;
+        if (r2TckEl) r2TckEl.textContent = `${r2TickText}t`;
+
+        // 3) 現状（追加機能1の追従表示・プレビュー対象）
+        const curRowEl = document.getElementById('gridRowCurrent');
+        const curPreviewTag = document.getElementById('gridCurrentPreviewTag');
+        const ratioVal = document.getElementById('liveMorphRatioVal');
+        const curTupEl = document.getElementById('gridCurrentTupletVal');
+        const tickVal = document.getElementById('liveMorphTickVal');
+        if (curRowEl) {
+          curRowEl.classList.toggle('is-morphing', live.mode === 'mid');
+          curRowEl.classList.toggle('is-lfo', live.mode === 'lfo');
+        }
+        if (curPreviewTag) {
+          curPreviewTag.textContent = (live.quantized && live.stepCount > 0)
+            ? `PREVIEW · 段${live.stepIndex + 1}/${live.stepCount}`
+            : 'PREVIEW';
+        }
+        if (ratioVal) ratioVal.textContent = curRatioText;
+        if (curTupEl) curTupEl.textContent = curTupletShort;
+        if (tickVal) tickVal.textContent = `${curTickText}t`;
+
+        // 連符換算行（現状＋SUB＋統合）
+        const tupletConvEl = document.getElementById('tupletConvLine');
+        if (tupletConvEl) {
+          const activeRatio = state.r2Enabled ? live.displayRatio : state.r1;
+          const activeSum = activeRatio.reduce((a, b) => a + (Number(b) || 0), 0);
+          const activePlus = activeRatio.join('+');
+          let mainText = '';
+          if (beats === 1) {
+            mainText = `${activeSum}連符（${activePlus}）`;
+          } else if (activeSum % beats === 0) {
+            const perBeat = activeSum / beats;
+            mainText = `${perBeat}連符（${activePlus} / ${beats}拍）`;
+          } else {
+            mainText = `${beats}拍で${activeSum}連符（${activePlus}）`;
+          }
+
+          const mainDurs = live.tickRatio.slice();
+          const allDurs = mainDurs.slice();
+          if (state.subEnabled) {
+            const subDurs = allocateExactTicks(PPQ, state.sub);
+            allDurs.push(...subDurs);
+          }
+          const unitGcd = allDurs.reduce((acc, d) => gcd2(acc, d), allDurs[0] || PPQ) || 1;
+          const combinedN = Math.round((PPQ / unitGcd) * 100) / 100;
+          const combinedText = `統合：${combinedN}連符`;
+
+          if (state.subEnabled) {
+            const subSum = state.sub.reduce((a, b) => a + (Number(b) || 0), 0);
+            const subPlus = state.sub.join('+');
+            tupletConvEl.textContent = `現状：${mainText} ／ SUB: ${subSum}連符（${subPlus}） ／ ${combinedText}`;
+          } else {
+            tupletConvEl.textContent = `現状：${mainText} ／ ${combinedText}`;
+          }
+        }
+      }
+
       // 端数を最後の区間に寄せて総和を厳密一致させる配分ヘルパー
       function allocateExactTicks(totalTicks, ratios) {
-        const safe = ratios.map((r) => Math.max(0.1, Number(r) || 0));
+        const safe = ratios.map((r) => Math.max(1e-6, Number(r) || 0));
         const sum = safe.reduce((a, b) => a + b, 0) || 1;
         const out = new Array(safe.length);
         let used = 0;
@@ -1835,6 +3077,7 @@
         const cycles = state.continuous ? Math.ceil(totalLoopTicks / periodTicks) : 1;
 
         const notes = [];
+        const cycleRatios = [];
         let r1Idx = 0;
 
         for (let c = 0; c < cycles; c++) {
@@ -1844,36 +3087,71 @@
           // R1ノート計算（総和をperiodTicksに厳密一致）
           const segCount = state.r1.length;
           let cursor = cycleStart;
+          let exactR1Durs;
 
-          // LFOが有効（範囲モード）のときは各区間の開始位置でモーフィングした比率を正規化して厳密配分
-          const rawDurs = [];
-          for (let s = 0; s < segCount; s++) {
-            const relTick = s / segCount;
-            const phase = ((cycleStart + relTick * periodTicks) / totalLoopTicks) * state.lfoRate;
-            let morphT = 0;
-            if (state.r2Enabled) {
-              if (state.morphMode === 'mid') {
-                morphT = state.midPos / 100;
-              } else {
-                const raw = evalLfo(phase);
-                const center = 0.5;
-                const depthFactor = state.lfoDepth / 100;
-                const lfoVal = center + (raw - center) * depthFactor;
-                morphT = (state.rangeMin + (state.rangeMax - state.rangeMin) * lfoVal) / 100;
-              }
+          if (state.r2Enabled && state.ratioGridEnabled) {
+            // 連符グリッドON時：中間・LFOともに限定された比率の段だけを使って1周期を厳密配分
+            let rawT = 0;
+            if (state.morphMode === 'mid') {
+              rawT = state.midPos / 100;
+            } else {
+              const phase = (cycleStart / totalLoopTicks) * state.lfoRate;
+              const raw = evalLfo(phase);
+              const lfoVal = 0.5 + (raw - 0.5) * (state.lfoDepth / 100);
+              rawT = (state.rangeMin + (state.rangeMax - state.rangeMin) * lfoVal) / 100;
             }
-            const weights = interpWeights(morphT);
-            const sumW = weights.reduce((a, b) => a + Math.max(0.1, b), 0) || 1;
-            rawDurs.push(Math.max(0.1, weights[s]) / sumW);
+            const resolved = resolveMorphAt(rawT);
+            exactR1Durs = allocateExactTicks(periodTicks, resolved.weights);
+            cycleRatios.push({
+              cycleStart,
+              periodTicks,
+              text: resolved.displayRatio.join(':'),
+              quantized: true
+            });
+          } else {
+            // 連符グリッドOFF時：v6既存計算を完全維持
+            const rawDurs = [];
+            let firstMorphT = 0;
+            for (let s = 0; s < segCount; s++) {
+              const relTick = s / segCount;
+              const phase = ((cycleStart + relTick * periodTicks) / totalLoopTicks) * state.lfoRate;
+              let morphT = 0;
+              if (state.r2Enabled) {
+                if (state.morphMode === 'mid') {
+                  morphT = state.midPos / 100;
+                } else {
+                  const raw = evalLfo(phase);
+                  const center = 0.5;
+                  const depthFactor = state.lfoDepth / 100;
+                  const lfoVal = center + (raw - center) * depthFactor;
+                  morphT = (state.rangeMin + (state.rangeMax - state.rangeMin) * lfoVal) / 100;
+                }
+              }
+              if (s === 0) firstMorphT = morphT;
+              const weights = interpWeights(morphT);
+              const sumW = weights.reduce((a, b) => a + Math.max(1e-6, b), 0) || 1;
+              rawDurs.push(Math.max(1e-6, weights[s]) / sumW);
+            }
+            exactR1Durs = allocateExactTicks(periodTicks, rawDurs);
+            if (state.r2Enabled) {
+              const repW = interpWeights(firstMorphT);
+              cycleRatios.push({
+                cycleStart,
+                periodTicks,
+                text: weightsToDisplayIntRatio(repW, 9999).join(':'),
+                quantized: false
+              });
+            }
           }
-          const exactR1Durs = allocateExactTicks(periodTicks, rawDurs);
 
           for (let s = 0; s < segCount; s++) {
             const dur = exactR1Durs[s];
             const start = Math.round(cursor);
             if (start >= totalLoopTicks) break;
 
-            const clippedEnd = Math.min(totalLoopTicks, start + (state.sustainMain ? dur : Math.max(12, Math.round(dur * 0.72))));
+            const minNoteLen = Math.min(12, dur);
+            const rawLen = state.sustainMain ? dur : Math.max(minNoteLen, Math.round(dur * 0.72));
+            const clippedEnd = Math.min(totalLoopTicks, start + rawLen);
             const vel = state.velocitiesR1[r1Idx] ?? (s === 0 ? 110 : 88);
             state.velocitiesR1[r1Idx] = vel;
 
@@ -1884,7 +3162,7 @@
               segIndex: s,
               label: `R${c + 1}-${s + 1}`,
               start,
-              len: Math.max(12, clippedEnd - start),
+              len: Math.max(minNoteLen, clippedEnd - start),
               vel,
               pitch: s === 0 ? 60 : 67
             });
@@ -1922,7 +3200,8 @@
               cursor += dur;
               if (start < 0 || start >= totalLoopTicks) continue;
 
-              const clippedEnd = Math.min(totalLoopTicks, start + Math.max(12, Math.round(dur * 0.8)));
+              const minSubLen = Math.min(12, dur);
+              const clippedEnd = Math.min(totalLoopTicks, start + Math.max(minSubLen, Math.round(dur * 0.8)));
               const vel = state.velocitiesSub[subIdx] ?? (s === 0 ? 92 : 68);
               state.velocitiesSub[subIdx] = vel;
 
@@ -1932,7 +3211,7 @@
                 index: subIdx,
                 label: `S${c + 1}-${s + 1}`,
                 start,
-                len: Math.max(12, clippedEnd - start),
+                len: Math.max(minSubLen, clippedEnd - start),
                 vel,
                 pitch: s === 0 ? 48 : 55
               });
@@ -1943,6 +3222,7 @@
 
         notes.sort((a, b) => a.start - b.start || (a.layer === 'r1' ? -1 : 1));
         computedNotes = notes;
+        computedCycleRatios = cycleRatios;
       }
 
       // =====================================================================
@@ -2105,7 +3385,7 @@
             get: () => arr[idx],
             set: (v) => { arr[idx] = v; onChange(); },
             min: 1,
-            max: 16,
+            max: MAX_RATIO_CHIP,
             step: 1,
             fineStep: 1
           });
@@ -2142,11 +3422,15 @@
           dot.style.display = 'none';
           return;
         }
-        const t = totalLoopTicks > 0 ? (state.playheadTick / totalLoopTicks) : 0;
+        const t = state.isPlaying
+          ? (totalLoopTicks > 0 ? (state.playheadTick / totalLoopTicks) : 0)
+          : (state.lfoProbeT !== null ? state.lfoProbeT : 0);
         const phase = t * state.lfoRate;
         const raw = evalLfo(phase);
         const lfoVal = 0.5 + (raw - 0.5) * (state.lfoDepth / 100);
-        const pct = state.rangeMin + (state.rangeMax - state.rangeMin) * lfoVal;
+        const rawPct = state.rangeMin + (state.rangeMax - state.rangeMin) * lfoVal;
+        const resolved = resolveMorphAt(rawPct / 100);
+        const pct = resolved.quantized ? (resolved.effectiveT * 100) : rawPct;
         dot.style.display = 'block';
         dot.style.left = `${Math.max(0, Math.min(100, pct))}%`;
       }
@@ -2169,8 +3453,29 @@
         const hMax = document.getElementById('handleMax');
         const hMid = document.getElementById('handleMid');
         const label = document.getElementById('rangeValLabel');
+        const ticksContainer = document.getElementById('rangeStepTicks');
 
         label.classList.toggle('is-mid', isMid);
+
+        // 連符グリッドON時：許容ステップの目盛りピンをトラック上に描画（高密度時は間引いて描画しつつ現在段を必ず表示）
+        if (ticksContainer) {
+          if (state.ratioGridEnabled && state.r2Enabled) {
+            const steps = getQuantizedMorphSteps();
+            const currentResolved = isMid ? resolveMorphAt(state.midPos / 100) : null;
+            const curIdx = currentResolved ? currentResolved.stepIndex : -1;
+            const stride = steps.length > 120 ? Math.ceil(steps.length / 100) : 1;
+            const htmlParts = [];
+            for (let idx = 0; idx < steps.length; idx++) {
+              if (idx !== curIdx && idx !== 0 && idx !== steps.length - 1 && (idx % stride !== 0)) continue;
+              const leftPct = Math.max(0, Math.min(100, steps[idx].tSnap * 100));
+              const cls = idx === curIdx ? 'range-step-tick is-current' : 'range-step-tick';
+              htmlParts.push(`<span class="${cls}" style="left:${leftPct.toFixed(2)}%;"></span>`);
+            }
+            ticksContainer.innerHTML = htmlParts.join('');
+          } else {
+            ticksContainer.innerHTML = '';
+          }
+        }
 
         if (isMid) {
           fill.style.display = 'none';
@@ -2178,9 +3483,13 @@
           hMax.style.display = 'none';
           midFill.style.display = 'block';
           hMid.style.display = 'block';
-          midFill.style.width = `${state.midPos}%`;
-          hMid.style.left = `${state.midPos}%`;
-          label.textContent = `MID ${state.midPos}%`;
+          const resolved = resolveMorphAt(state.midPos / 100);
+          const dispPct = (state.ratioGridEnabled && state.r2Enabled)
+            ? (resolved.effectiveT * 100)
+            : state.midPos;
+          midFill.style.width = `${dispPct}%`;
+          hMid.style.left = `${dispPct}%`;
+          label.textContent = `MID ${Math.round(dispPct)}%`;
         } else {
           fill.style.display = 'block';
           hMin.style.display = 'block';
@@ -2217,11 +3526,13 @@
         return { w, h, padL, padR, rulerH, r1Y, r1H, subY, subH, velY, velH };
       }
 
-      // 現在の連符グリッド分割数 N と各音のズレ(tick)を計算（プレビュー専用）
+      // 現在の連符グリッド分割数 N と各音のズレ(tick)を計算（プレビュー専用・現状に追従・最大100連）
       function getTupletGridInfo() {
-        const r1Sum = state.r1.reduce((a, b) => a + (Number(b) || 0), 0);
-        const autoN = Math.max(3, Math.min(16, Math.round(r1Sum) || 4));
-        const N = state.tupletNMode === 'auto' ? autoN : Math.max(3, Math.min(16, Number(state.tupletNMode) || autoN));
+        const live = getCurrentLiveMorph();
+        const activeRatio = state.r2Enabled ? live.displayRatio : state.r1;
+        const activeSum = activeRatio.reduce((a, b) => a + (Number(b) || 0), 0);
+        const autoN = Math.max(2, Math.min(MAX_TUPLET_LIMIT, Math.round(activeSum) || 4));
+        const N = state.tupletNMode === 'auto' ? autoN : Math.max(2, Math.min(MAX_TUPLET_LIMIT, Number(state.tupletNMode) || autoN));
         const step = PPQ / N;
 
         let maxAbsDiff = 0;
@@ -2299,17 +3610,22 @@
           }
         }
 
-        // 連符グリッド（オン時のみ・通常拍グリッドと色分け）
+        // 連符グリッド（オン時のみ・通常拍グリッドと色分け、最大100連まで視認性を維持して描画）
         if (state.tupletGridEnabled) {
           const tInfo = getTupletGridInfo();
           const totalDivs = Math.round(totalBeats * tInfo.N);
+          const isDense = tInfo.N > 24;
+          const baseAlpha = tInfo.N <= 16 ? 0.42 : Math.max(0.15, 0.42 - (tInfo.N - 16) * 0.0032);
+          const majorEvery = (tInfo.N >= 40 && tInfo.N % 10 === 0) ? 10 : ((tInfo.N >= 25 && tInfo.N % 5 === 0) ? 5 : 0);
           gridCtx.save();
           gridCtx.strokeStyle = tc.lfo;
-          gridCtx.globalAlpha = 0.42;
           gridCtx.lineWidth = 1;
-          gridCtx.setLineDash([3, 3]);
+          if (!isDense) gridCtx.setLineDash([3, 3]);
           for (let d = 1; d < totalDivs; d++) {
-            if (d % tInfo.N === 0) continue; // 拍頭は通常グリッドと重複するためスキップ
+            const subIdx = d % tInfo.N;
+            if (subIdx === 0) continue; // 拍頭は通常グリッドと重複するためスキップ
+            const isMajor = majorEvery > 0 && (subIdx % majorEvery === 0);
+            gridCtx.globalAlpha = isMajor ? Math.min(0.45, baseAlpha * 2.1) : baseAlpha;
             const x = Math.round(xOf(d * tInfo.step)) + 0.5;
             gridCtx.beginPath();
             gridCtx.moveTo(x, lay.rulerH);
@@ -2367,14 +3683,77 @@
         if (state.tupletGridEnabled) {
           const tInfo = getTupletGridInfo();
           gridCtx.font = '600 9px ui-monospace, Menlo, monospace';
+          let lastR1LabelX = -999;
+          let lastSubLabelX = -999;
           computedNotes.forEach((n, i) => {
             const diff = tInfo.diffs[i] ?? 0;
             const x = xOf(n.start);
             const isR1 = n.layer === 'r1';
+            const prevX = isR1 ? lastR1LabelX : lastSubLabelX;
+            if (x - prevX < 18) return;
+            if (isR1) lastR1LabelX = x;
+            else lastSubLabelX = x;
             const ly = isR1 ? lay.r1Y + lay.r1H - 6 : lay.subY + lay.subH - 6;
             gridCtx.fillStyle = diff === 0 ? tc.sub : tc.lfo;
             gridCtx.fillText(diff === 0 ? '0t' : (diff > 0 ? `+${diff}t` : `${diff}t`), x + 4, ly);
           });
+        }
+
+        // プレビュー右上ルーラー：現状プレビューピルを先に計測
+        const live = getCurrentLiveMorph();
+        const liveRatioText = live.displayRatio.join(':');
+        const liveTupletShort = formatTupletGridShort(live.displayRatio, state.periodBeats);
+        const pillText = `現状 ${liveRatioText} · ${liveTupletShort}`;
+        gridCtx.font = '700 10px ui-monospace, Menlo, monospace';
+        const pillTextW = gridCtx.measureText(pillText).width;
+        const pillW = Math.min(innerW * 0.55, pillTextW + 14);
+        const pillX = w - lay.padR - pillW;
+
+        // R2有効時：各周期の上部ルーラー右側にその周期の実効比率を表示（右上ピルと重ならない範囲のみ）
+        if (state.r2Enabled && computedCycleRatios.length > 0) {
+          gridCtx.font = '600 9.5px ui-monospace, Menlo, monospace';
+          computedCycleRatios.forEach((cr) => {
+            const x0 = xOf(cr.cycleStart);
+            const x1 = xOf(Math.min(totalLoopTicks, cr.cycleStart + cr.periodTicks));
+            const cw = x1 - x0;
+            const tw = gridCtx.measureText(cr.text).width;
+            if (cw >= 52 && (x0 + 22 + tw) < (pillX - 6)) {
+              gridCtx.fillStyle = cr.quantized ? tc.r1 : tc.lfo;
+              gridCtx.fillText(cr.text, x0 + 22, 15);
+            }
+          });
+        }
+
+        // プレビュー右上ルーラー：現状プレビュー表示ピル
+        if (pillW > 40) {
+          gridCtx.save();
+          gridCtx.fillStyle = tc.panel;
+          gridCtx.fillRect(pillX, 3, pillW, 16);
+          gridCtx.strokeStyle = live.mode === 'lfo' ? tc.lfo : (live.mode === 'mid' ? tc.r1 : tc.borderStrong);
+          gridCtx.lineWidth = 1;
+          gridCtx.strokeRect(pillX + 0.5, 3.5, pillW - 1, 15);
+          gridCtx.beginPath();
+          gridCtx.rect(pillX + 3, 3, pillW - 6, 16);
+          gridCtx.clip();
+          gridCtx.fillStyle = live.mode === 'lfo' ? tc.lfo : (live.mode === 'mid' ? tc.r1 : tc.text);
+          gridCtx.font = '700 10px ui-monospace, Menlo, monospace';
+          gridCtx.fillText(pillText, pillX + 7, 14.5);
+          gridCtx.restore();
+        }
+
+        // 停止中のLFOホバープローブ線（LFOキャンバスと連動してプレビュー位置を表示）
+        if (!state.isPlaying && state.lfoProbeT !== null && state.r2Enabled && state.morphMode === 'range') {
+          const px = xOf(state.lfoProbeT * totalLoopTicks);
+          gridCtx.save();
+          gridCtx.strokeStyle = tc.text;
+          gridCtx.globalAlpha = 0.45;
+          gridCtx.lineWidth = 1;
+          gridCtx.setLineDash([2, 2]);
+          gridCtx.beginPath();
+          gridCtx.moveTo(px, 0);
+          gridCtx.lineTo(px, h);
+          gridCtx.stroke();
+          gridCtx.restore();
         }
 
         // 再生ヘッド（グリッド）
@@ -2428,19 +3807,89 @@
         // LFO波形カーブ
         const depthFactor = state.lfoDepth / 100;
         const steps = Math.max(120, Math.floor(innerW / 2));
-        lfoCtx.strokeStyle = tc.lfo;
-        lfoCtx.lineWidth = 2;
-        lfoCtx.beginPath();
-        for (let i = 0; i <= steps; i++) {
-          const t = i / steps;
-          const raw = evalLfo(t * state.lfoRate);
-          const v = 0.5 + (raw - 0.5) * depthFactor;
-          const x = padL + t * innerW;
-          const y = padT + (1 - v) * innerH;
-          if (i === 0) lfoCtx.moveTo(x, y);
-          else lfoCtx.lineTo(x, y);
+        const showQuantizedLfo = state.ratioGridEnabled && state.r2Enabled;
+
+        if (showQuantizedLfo) {
+          // 連符グリッドON時：許容ステップの水平ガイド線を薄く表示（高密度時は間引いて視認性維持）
+          const qSteps = getQuantizedMorphSteps();
+          const span = Math.max(0.001, state.rangeMax - state.rangeMin);
+          const guideStride = qSteps.length > 80 ? Math.ceil(qSteps.length / 60) : 1;
+          lfoCtx.save();
+          lfoCtx.strokeStyle = tc.r1;
+          lfoCtx.globalAlpha = qSteps.length > 80 ? 0.10 : 0.16;
+          lfoCtx.lineWidth = 1;
+          for (let qi = 0; qi < qSteps.length; qi += guideStride) {
+            const st = qSteps[qi];
+            const vStep = (st.tSnap * 100 - state.rangeMin) / span;
+            if (vStep >= -0.02 && vStep <= 1.02) {
+              const sy = Math.round(padT + (1 - Math.max(0, Math.min(1, vStep))) * innerH) + 0.5;
+              lfoCtx.beginPath();
+              lfoCtx.moveTo(padL, sy);
+              lfoCtx.lineTo(w - padR, sy);
+              lfoCtx.stroke();
+            }
+          }
+          lfoCtx.restore();
+
+          // 元の滑らかなLFO波形を薄い破線で描画
+          lfoCtx.save();
+          lfoCtx.strokeStyle = tc.lfo;
+          lfoCtx.globalAlpha = 0.32;
+          lfoCtx.lineWidth = 1.25;
+          lfoCtx.setLineDash([4, 3]);
+          lfoCtx.beginPath();
+          for (let i = 0; i <= steps; i++) {
+            const t = i / steps;
+            const raw = evalLfo(t * state.lfoRate);
+            const v = 0.5 + (raw - 0.5) * depthFactor;
+            const x = padL + t * innerW;
+            const y = padT + (1 - v) * innerH;
+            if (i === 0) lfoCtx.moveTo(x, y);
+            else lfoCtx.lineTo(x, y);
+          }
+          lfoCtx.stroke();
+          lfoCtx.restore();
+
+          // 連符グリッドに制限された階段状（カクカク）のLFO波形を実線で描画
+          lfoCtx.strokeStyle = tc.r1;
+          lfoCtx.lineWidth = 2.2;
+          lfoCtx.beginPath();
+          let prevY = null;
+          for (let i = 0; i <= steps; i++) {
+            const t = i / steps;
+            const raw = evalLfo(t * state.lfoRate);
+            const v = 0.5 + (raw - 0.5) * depthFactor;
+            const rawT = (state.rangeMin + (state.rangeMax - state.rangeMin) * v) / 100;
+            const resolved = resolveMorphAt(rawT);
+            const vQ = Math.max(0, Math.min(1, (resolved.effectiveT * 100 - state.rangeMin) / span));
+            const x = padL + t * innerW;
+            const y = padT + (1 - vQ) * innerH;
+            if (i === 0) {
+              lfoCtx.moveTo(x, y);
+            } else {
+              if (prevY !== null && Math.abs(y - prevY) > 0.5) {
+                lfoCtx.lineTo(x, prevY); // 垂直ステップでカクカク表現
+              }
+              lfoCtx.lineTo(x, y);
+            }
+            prevY = y;
+          }
+          lfoCtx.stroke();
+        } else {
+          lfoCtx.strokeStyle = tc.lfo;
+          lfoCtx.lineWidth = 2;
+          lfoCtx.beginPath();
+          for (let i = 0; i <= steps; i++) {
+            const t = i / steps;
+            const raw = evalLfo(t * state.lfoRate);
+            const v = 0.5 + (raw - 0.5) * depthFactor;
+            const x = padL + t * innerW;
+            const y = padT + (1 - v) * innerH;
+            if (i === 0) lfoCtx.moveTo(x, y);
+            else lfoCtx.lineTo(x, y);
+          }
+          lfoCtx.stroke();
         }
-        lfoCtx.stroke();
 
         // Custom波形の節点（周期 lfoRate と同期）
         if (state.lfoWave === 'custom') {
@@ -2460,6 +3909,21 @@
               lfoCtx.fill();
             }
           }
+        }
+
+        // 停止中のホバープローブ線（LFO追従確認用）
+        if (!state.isPlaying && state.lfoProbeT !== null && state.r2Enabled && state.morphMode === 'range') {
+          const px = padL + state.lfoProbeT * innerW;
+          lfoCtx.save();
+          lfoCtx.strokeStyle = tc.text;
+          lfoCtx.globalAlpha = 0.45;
+          lfoCtx.lineWidth = 1;
+          lfoCtx.setLineDash([2, 2]);
+          lfoCtx.beginPath();
+          lfoCtx.moveTo(px, 0);
+          lfoCtx.lineTo(px, h);
+          lfoCtx.stroke();
+          lfoCtx.restore();
         }
 
         // 再生ヘッド
@@ -2585,13 +4049,46 @@
         window.addEventListener('mousemove', onMove);
         window.addEventListener('mouseup', onUp);
       });
+
+      // 停止中にLFOキャンバスへホバーすると、その位置のLFO値・追従比率・プレビュー位置を確認可能
+      lfoCanvas.addEventListener('mousemove', (e) => {
+        if (state.isPlaying || e.buttons !== 0) return;
+        if (!state.r2Enabled || state.morphMode !== 'range') return;
+        const rect = lfoCanvas.getBoundingClientRect();
+        const innerW = Math.max(1, rect.width - 24);
+        state.lfoProbeT = Math.max(0, Math.min(1, (e.clientX - rect.left - 12) / innerW));
+        updateRangeLfoDot();
+        updateLiveRatioDisplay();
+        if (state.tupletGridEnabled) updateTupletBadge();
+        drawGridCanvas();
+        drawLfoCanvas();
+      });
+      lfoCanvas.addEventListener('mouseleave', () => {
+        if (state.lfoProbeT === null) return;
+        state.lfoProbeT = null;
+        updateRangeLfoDot();
+        updateLiveRatioDisplay();
+        if (state.tupletGridEnabled) updateTupletBadge();
+        drawGridCanvas();
+        drawLfoCanvas();
+      });
+
       const rangeWrap = document.getElementById('rangeTrackWrap');
       rangeWrap.addEventListener('wheel', (e) => {
         if (!state.r2Enabled) return;
         e.preventDefault();
-        const inc = (e.deltaY < 0 ? 1 : -1) * (e.shiftKey ? 1 : 4);
+        const dir = e.deltaY < 0 ? 1 : -1;
+        const inc = dir * (e.shiftKey ? 1 : 4);
         if (state.morphMode === 'mid') {
-          state.midPos = Math.max(0, Math.min(100, state.midPos + inc));
+          if (state.ratioGridEnabled) {
+            // 連符グリッドON時はホイール1ノッチで次の許容段／前の許容段へ正確に段階移動（高密度段でも浮動小数精度で保持）
+            const steps = getQuantizedMorphSteps();
+            const cur = resolveMorphAt(state.midPos / 100);
+            const nextIdx = Math.max(0, Math.min(steps.length - 1, cur.stepIndex + dir));
+            state.midPos = steps[nextIdx].tSnap * 100;
+          } else {
+            state.midPos = Math.max(0, Math.min(100, state.midPos + inc));
+          }
         } else if (e.target.id === 'handleMin') {
           state.rangeMin = Math.max(0, Math.min(state.rangeMax - 2, state.rangeMin + inc));
         } else if (e.target.id === 'handleMax') {
@@ -2711,73 +4208,10 @@
       function updateAll() {
         const bpmEl = document.getElementById('bpmChip');
         if (bpmEl) bpmEl.textContent = String(state.bpm);
-        const badgeEl = document.getElementById('statusPreviewBadge');
-        if (badgeEl) {
-          const r1Str = state.r1.join(':');
-          if (state.subEnabled) {
-            const segIdx = state.selectedR1Index % Math.max(1, state.r1.length);
-            const segVal = state.r1[segIdx];
-            // 手前（0〜segIdx）に同じ数値がいくつあるかを数えて出現順を出す
-            let occ = 0;
-            for (let i = 0; i <= segIdx; i++) {
-              if (state.r1[i] === segVal) occ++;
-            }
-            const segHtml = occ > 1
-              ? `${segVal}<sub style="font-size:0.72em;line-height:0;vertical-align:-0.2em;opacity:0.85;">${occ}</sub>`
-              : `${segVal}`;
-            const subStr = state.sub.join(':');
-            badgeEl.innerHTML = `${r1Str} [${segHtml}C${subStr}]`;
-          } else {
-            badgeEl.textContent = r1Str;
-          }
-        }
-        const tupletConvEl = document.getElementById('tupletConvLine');
-        if (tupletConvEl) {
-          const r1Sum = state.r1.reduce((a, b) => a + (Number(b) || 0), 0);
-          const r1Plus = state.r1.join('+');
-          const beats = Math.max(1, Number(state.periodBeats) || 1);
-          let mainText = '';
-          if (beats === 1) {
-            mainText = `${r1Sum}連符（${r1Plus}）`;
-          } else if (r1Sum % beats === 0) {
-            const perBeat = r1Sum / beats;
-            mainText = `${perBeat}連符（${r1Plus} / ${beats}拍）`;
-          } else {
-            mainText = `${beats}拍で${r1Sum}連符（${r1Plus}）`;
-          }
-
-          // 統合連符数（N = 480 ÷ GCD）を計算（端数調整後の実割り当てtick長を使用）
-          const gcd2 = (a, b) => {
-            let x = Math.abs(Math.round(a));
-            let y = Math.abs(Math.round(b));
-            while (y !== 0) {
-              const t = y;
-              y = x % y;
-              x = t;
-            }
-            return x;
-          };
-          const mainDurs = allocateExactTicks(beats * PPQ, state.r1);
-          const allDurs = mainDurs.slice();
-          if (state.subEnabled) {
-            const subDurs = allocateExactTicks(PPQ, state.sub);
-            allDurs.push(...subDurs);
-          }
-          const unitGcd = allDurs.reduce((acc, d) => gcd2(acc, d), allDurs[0] || PPQ) || 1;
-          const combinedN = Math.round((PPQ / unitGcd) * 100) / 100;
-          const combinedText = `統合：${combinedN}連符`;
-
-          if (state.subEnabled) {
-            const subSum = state.sub.reduce((a, b) => a + (Number(b) || 0), 0);
-            const subPlus = state.sub.join('+');
-            tupletConvEl.textContent = `連符：${mainText} ／ SUB: ${subSum}連符（${subPlus}） ／ ${combinedText}`;
-          } else {
-            tupletConvEl.textContent = `連符：${mainText} ／ ${combinedText}`;
-          }
-        }
         computeAll();
         renderAllRatioUIs();
         renderRangeBar();
+        updateLiveRatioDisplay();
         updateTupletBadge();
         drawGridCanvas();
         drawLfoCanvas();
@@ -2892,6 +4326,9 @@
         playBtn.classList.remove('playing');
         document.getElementById('playIcon').textContent = '▶';
         document.getElementById('playText').textContent = '試聴';
+        updateRangeLfoDot();
+        updateLiveRatioDisplay();
+        if (state.tupletGridEnabled) updateTupletBadge();
         drawGridCanvas();
         drawLfoCanvas();
       }
@@ -2959,6 +4396,8 @@
           drawGridCanvas();
           drawLfoCanvas();
           updateRangeLfoDot();
+          updateLiveRatioDisplay();
+          if (state.tupletGridEnabled) updateTupletBadge();
           state.rafId = requestAnimationFrame(tickLoop);
         };
         state.rafId = requestAnimationFrame(tickLoop);
@@ -2987,10 +4426,10 @@
         computedNotes.forEach((n) => {
           if ((n.layer === 'r1' && state.muteR1) || (n.layer === 'sub' && state.muteSub)) return;
           const ch = n.layer === 'r1' ? 0 : 1;
-          events.push({ tick: n.start, bytes: [0x90 | ch, n.pitch, Math.max(1, Math.min(127, n.vel))] });
-          events.push({ tick: n.start + Math.max(10, n.len), bytes: [0x80 | ch, n.pitch, 0x00] });
+          events.push({ tick: n.start, order: 2, bytes: [0x90 | ch, n.pitch, Math.max(1, Math.min(127, n.vel))] });
+          events.push({ tick: n.start + Math.max(1, n.len), order: 1, bytes: [0x80 | ch, n.pitch, 0x00] });
         });
-        events.sort((a, b) => a.tick - b.tick);
+        events.sort((a, b) => a.tick - b.tick || (a.order || 0) - (b.order || 0));
 
         const trackBytes = [];
         let lastTick = 0;
@@ -3281,11 +4720,28 @@
         }
         const tupletNSelect = document.getElementById('tupletNSelect');
         if (tupletNSelect) {
+          const frag = document.createDocumentFragment();
+          for (let n = 2; n <= MAX_TUPLET_LIMIT; n++) {
+            const opt = document.createElement('option');
+            opt.value = String(n);
+            opt.textContent = `${n}連`;
+            frag.appendChild(opt);
+          }
+          tupletNSelect.appendChild(frag);
+          tupletNSelect.value = state.tupletNMode;
           tupletNSelect.addEventListener('change', () => {
             state.tupletNMode = tupletNSelect.value;
             if (!state.tupletGridEnabled) state.tupletGridEnabled = true;
             updateAll();
           });
+          tupletNSelect.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const i = Math.max(0, Math.min(tupletNSelect.options.length - 1, tupletNSelect.selectedIndex + (e.deltaY < 0 ? -1 : 1)));
+            tupletNSelect.selectedIndex = i;
+            state.tupletNMode = tupletNSelect.value;
+            if (!state.tupletGridEnabled) state.tupletGridEnabled = true;
+            updateAll();
+          }, { passive: false });
         }
 
         document.getElementById('playBtn').addEventListener('click', () => {
@@ -3300,13 +4756,16 @@
           e.preventDefault();
           hideTooltip();
           const rect = document.getElementById('rangeTrack').getBoundingClientRect();
-          const pctFromX = (clientX) => Math.max(0, Math.min(100, Math.round(((clientX - rect.left) / rect.width) * 100)));
+          const pctFromX = (clientX, exact = false) => {
+            const raw = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+            return exact ? raw : Math.round(raw);
+          };
 
           if (state.morphMode === 'mid') {
-            state.midPos = pctFromX(e.clientX);
+            state.midPos = pctFromX(e.clientX, state.ratioGridEnabled);
             updateAll();
             const onMove = (mv) => {
-              state.midPos = pctFromX(mv.clientX);
+              state.midPos = pctFromX(mv.clientX, state.ratioGridEnabled);
               updateAll();
             };
             const onUp = () => {
@@ -3395,9 +4854,64 @@
         document.querySelectorAll('.range-mode-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             state.morphMode = btn.dataset.mode;
+            state.lfoProbeT = null;
             updateAll();
           });
         });
+
+        // 4b. 連符グリッド（桁限定 / 連符数上限〜100連）コントロール
+        const ratioGridBtn = document.getElementById('ratioGridBtn');
+        if (ratioGridBtn) {
+          ratioGridBtn.addEventListener('click', () => {
+            state.ratioGridEnabled = !state.ratioGridEnabled;
+            updateAll();
+          });
+        }
+        const ratioGridModeSelect = document.getElementById('ratioGridModeSelect');
+        if (ratioGridModeSelect) {
+          ratioGridModeSelect.addEventListener('change', () => {
+            state.ratioGridMode = ratioGridModeSelect.value;
+            if (!state.ratioGridEnabled) state.ratioGridEnabled = true;
+            updateAll();
+          });
+          ratioGridModeSelect.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const i = Math.max(0, Math.min(ratioGridModeSelect.options.length - 1, ratioGridModeSelect.selectedIndex + (e.deltaY < 0 ? -1 : 1)));
+            ratioGridModeSelect.selectedIndex = i;
+            state.ratioGridMode = ratioGridModeSelect.value;
+            if (!state.ratioGridEnabled) state.ratioGridEnabled = true;
+            updateAll();
+          }, { passive: false });
+        }
+        const ratioGridMaxTupletChip = document.getElementById('ratioGridMaxTupletChip');
+        if (ratioGridMaxTupletChip) {
+          attachScrub(ratioGridMaxTupletChip, {
+            get: () => getRatioGridMaxTuplet(),
+            set: (v) => {
+              state.ratioGridMaxTuplet = Math.max(2, Math.min(MAX_TUPLET_LIMIT, v));
+              state.ratioGridMode = 'tuplet';
+              state.ratioGridEnabled = true;
+            },
+            min: 2,
+            max: MAX_TUPLET_LIMIT,
+            step: 1,
+            fineStep: 1,
+            format: (v) => String(v)
+          });
+        }
+        const ratioGridStepInfoEl = document.getElementById('ratioGridStepInfo');
+        if (ratioGridStepInfoEl) {
+          ratioGridStepInfoEl.addEventListener('wheel', (e) => {
+            if (!state.ratioGridEnabled || !state.r2Enabled || state.morphMode !== 'mid') return;
+            e.preventDefault();
+            const dir = e.deltaY < 0 ? 1 : -1;
+            const steps = getQuantizedMorphSteps();
+            const cur = resolveMorphAt(state.midPos / 100);
+            const nextIdx = Math.max(0, Math.min(steps.length - 1, cur.stepIndex + dir));
+            state.midPos = steps[nextIdx].tSnap * 100;
+            updateAll();
+          }, { passive: false });
+        }
 
         // 5. LFO左コントロール（ホバーフォーカス＋ドラッグ＋ホイール）
         const lfoRateBar = document.getElementById('lfoRateBar');
