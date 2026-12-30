@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>比率MIDIアプリ v7 — Ratio MIDI Sequencer</title>
+  <title>比率MIDIアプリ v8 — Ratio MIDI Sequencer</title>
   <style>
     /* =====================================================================
        デザインシステム：シック・マット・エディトリアル
@@ -1742,6 +1742,858 @@
     }
     .drag-hud-dot.on-r1 { background-color: var(--col-r1); }
     .drag-hud-dot.on-sub { background-color: var(--col-sub); }
+
+    /* =====================================================================
+       5. レスポンシブ対応（自動切替：<= 960px タブレット・狭幅 / <= 600px スマホ縦長）
+       - 961px 以上（PC広幅）は v7 のレイアウト・寸法を一切変更しない
+       ===================================================================== */
+    @media (max-width: 960px) {
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        min-height: 100%;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+
+      body {
+        display: block;
+      }
+
+      .app-shell {
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        min-height: 100vh;
+        min-height: 100dvh;
+        overflow-x: hidden;
+        overflow-y: visible;
+      }
+
+      /* 上段トランスポートバー：折り返し許可 */
+      .transport-bar {
+        height: auto;
+        min-height: 44px;
+        padding: 8px 12px;
+        overflow: visible;
+      }
+
+      .tb-group {
+        width: 100%;
+        flex-wrap: wrap;
+        flex-shrink: 1;
+        column-gap: 6px;
+        row-gap: 6px;
+      }
+
+      .tb-sep {
+        display: none;
+      }
+
+      .tb-field {
+        flex-wrap: wrap;
+        height: auto;
+        min-height: 30px;
+        max-width: 100%;
+        padding: 2px 6px;
+        background-color: var(--bg-panel);
+        border: 1px solid var(--border-subtle);
+      }
+
+      .tb-btn {
+        min-height: 30px;
+        height: auto;
+        padding: 4px 9px;
+      }
+
+      /* ワークスペース：タイムライン上 + インスペクター下（全幅） */
+      .workspace {
+        flex-direction: column;
+        flex: none;
+        width: 100%;
+        overflow: visible;
+      }
+
+      .timeline-area {
+        flex: none;
+        width: 100%;
+        overflow: visible;
+      }
+
+      .lane {
+        overflow: visible;
+      }
+
+      .lane-header {
+        width: 84px;
+        min-width: 84px;
+        padding: 8px;
+      }
+
+      .lane-content {
+        overflow: visible;
+        height: auto;
+      }
+
+      /* RATIO レーン：折り返しによる高さ自動伸縮 */
+      .lane-anchor {
+        height: auto;
+        min-height: 0;
+      }
+
+      .anchor-body {
+        flex: none;
+        height: auto;
+        padding: 10px 12px;
+        gap: 8px;
+      }
+
+      .anchor-row {
+        flex-wrap: wrap;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .ratio-group.r1,
+      .ratio-group.via,
+      .ratio-group.r2 {
+        flex: 1 1 220px;
+        height: auto;
+        min-height: 48px;
+        overflow: visible;
+      }
+
+      .ratio-chips {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 2px 3px;
+        overflow: visible;
+      }
+
+      .ratio-chips .scrub-chip {
+        flex: 0 1 auto;
+        min-width: 24px;
+      }
+
+      .ratio-group.r1 .ratio-chips .scrub-chip,
+      .ratio-group.r2 .ratio-chips .scrub-chip {
+        flex: 0 1 auto;
+        min-width: 28px;
+        max-width: 48px;
+        height: 38px;
+        font-size: 20px;
+        padding: 0 4px;
+      }
+
+      .preview-current-badge {
+        flex-wrap: wrap;
+        max-width: 100%;
+        row-gap: 1px;
+      }
+
+      .preview-current-val {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+        overflow-wrap: anywhere;
+        line-height: 1.25;
+      }
+
+      .range-row {
+        height: auto;
+        min-height: 42px;
+        gap: 10px;
+      }
+
+      .range-track-wrap {
+        padding: 0 8px;
+      }
+
+      .morph-live-row {
+        height: auto;
+        min-height: 0;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding-top: 6px;
+        overflow: visible;
+      }
+
+      .ratio-grid-ctrl {
+        flex-wrap: wrap;
+        flex-shrink: 1;
+        gap: 6px;
+      }
+
+      .live-ratio-strip {
+        height: auto;
+        min-height: 28px;
+        padding: 4px 10px;
+        flex-wrap: wrap;
+        max-width: 100%;
+      }
+
+      /* SUB レーン */
+      .lane-sub {
+        height: auto;
+        min-height: 44px;
+      }
+
+      .sub-body {
+        flex: none;
+        height: auto;
+        flex-wrap: wrap;
+        padding: 8px 12px;
+        gap: 8px 12px;
+      }
+
+      .sub-calc-text {
+        max-width: 100%;
+      }
+
+      /* PREVIEW & LFO キャンバス：縦積み時の明示高さ確保 */
+      .lane-grid,
+      .lane-lfo {
+        flex: none;
+        min-height: 0;
+      }
+
+      .lane-grid .canvas-wrap {
+        flex: none;
+        width: 100%;
+        height: 220px;
+      }
+
+      .lane-lfo .canvas-wrap {
+        flex: none;
+        width: 100%;
+        height: 160px;
+      }
+
+      /* インスペクター：固定幅268pxを解除して全幅表示（width:auto で広幅復帰時のwidthトランジションによるcanvas再描画漏れも防止） */
+      .inspector {
+        width: auto;
+        align-self: stretch;
+        min-width: 0;
+        flex: none;
+        border-left: none;
+        border-top: 1px solid var(--border-strong);
+        overflow: visible;
+        transition: none;
+      }
+
+      .inspector.collapsed {
+        height: 0;
+        border-top-width: 0;
+        overflow: hidden;
+      }
+
+      /* 狭幅では3グリッド表示＋試聴・MIDI書き出しをインスペクター先頭へ配置 */
+      .inspector-footer {
+        order: -1;
+        padding: 12px;
+        gap: 8px;
+        border-top: none;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .insp-header {
+        order: 1;
+      }
+
+      .insp-table-wrap {
+        order: 2;
+        flex: none;
+        max-height: 260px;
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+
+      /* タブレット帯（601-960px）では3グリッドを横3列で見やすく並べる */
+      .ratio-grids-panel {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        padding: 8px;
+      }
+
+      .ratio-grids-head {
+        grid-column: 1 / -1;
+      }
+
+      .rg-top {
+        flex-wrap: wrap;
+        row-gap: 2px;
+      }
+
+      .rg-ratio {
+        margin-left: auto;
+      }
+
+      .floating-tooltip {
+        max-width: calc(100vw - 24px);
+      }
+    }
+
+    /* スマホ縦持ち最適化（390px 想定） */
+    @media (max-width: 600px) {
+      .transport-bar {
+        padding: 8px 10px;
+      }
+
+      .tb-group {
+        gap: 6px;
+      }
+
+      .brand {
+        font-size: 14px;
+        padding-right: 0;
+        margin-right: auto;
+      }
+
+      .tb-field {
+        min-height: 34px;
+        padding: 3px 8px;
+        gap: 5px;
+      }
+
+      .tb-field label {
+        font-size: 10.5px;
+      }
+
+      .tb-field select {
+        font-size: 12.5px;
+        min-height: 26px;
+      }
+
+      .tb-btn {
+        min-height: 34px;
+        padding: 4px 10px;
+        font-size: 11.5px;
+      }
+
+      .scrub-chip {
+        min-width: 30px;
+        height: 30px;
+        padding: 0 6px;
+        font-size: 15px;
+      }
+
+      #savePresetBtn,
+      #delPresetBtn,
+      #loadSoundBtn {
+        height: 28px !important;
+        padding: 0 9px !important;
+        font-size: 11px !important;
+      }
+
+      #presetSelect {
+        max-width: 120px !important;
+      }
+
+      #presetNameInput {
+        width: 120px !important;
+        height: 32px !important;
+        font-size: 16px !important;
+      }
+
+      .scrub-edit-input {
+        width: 52px;
+        height: 36px;
+        font-size: 16px;
+      }
+
+      .ratio-group.r1 .ratio-chips .scrub-edit-input,
+      .ratio-group.r2 .ratio-chips .scrub-edit-input {
+        width: 56px;
+        height: 42px;
+        font-size: 18px;
+      }
+
+      .ratio-grid-max-wrap .scrub-edit-input {
+        width: 44px;
+        height: 28px;
+        font-size: 16px;
+      }
+
+      #soundSelectR1,
+      #soundSelectSub {
+        max-width: 96px !important;
+      }
+
+      /* 各レーン：見出しを上段バーにしてコンテンツへ全幅を確保 */
+      .lane {
+        flex-direction: column;
+        height: auto;
+      }
+
+      .lane-content {
+        flex: none;
+        width: 100%;
+        height: auto;
+      }
+
+      .lane-header {
+        width: 100%;
+        min-width: 0;
+        border-right: none;
+        border-bottom: 1px solid var(--border-subtle);
+        padding: 7px 12px;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px 8px;
+      }
+
+      .anchor-body {
+        padding: 10px 10px 12px 10px;
+        gap: 10px;
+      }
+
+      /* R1 / VIA / R2 を縦積み全幅にして指操作しやすいサイズを保持 */
+      .anchor-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .ratio-group.r1,
+      .ratio-group.via,
+      .ratio-group.r2 {
+        flex: none;
+        width: 100%;
+        min-height: 46px;
+        padding: 8px 10px;
+        gap: 8px;
+        overflow: visible;
+      }
+
+      .ratio-group.r1,
+      .ratio-group.r2 {
+        min-height: 54px;
+      }
+
+      .ratio-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 32px;
+        flex-shrink: 0;
+      }
+
+      .ratio-toggle input {
+        width: 16px;
+        height: 16px;
+      }
+
+      .ratio-chips {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 4px;
+        overflow: visible;
+      }
+
+      .ratio-chips .scrub-chip {
+        flex: 0 1 auto;
+        min-width: 34px;
+        max-width: 56px;
+        height: 36px;
+        font-size: 18px;
+        padding: 0 6px;
+        background-color: var(--bg-input);
+        border-radius: 3px;
+      }
+
+      .ratio-group.r1 .ratio-chips .scrub-chip,
+      .ratio-group.r2 .ratio-chips .scrub-chip {
+        min-width: 38px;
+        max-width: 58px;
+        height: 42px;
+        font-size: 22px;
+        padding: 0 8px;
+      }
+
+      .ratio-sep {
+        font-size: 14px;
+      }
+
+      .seg-pm-handle {
+        height: 36px;
+        min-width: 56px;
+        padding: 0 10px;
+        font-size: 13px;
+        background-color: var(--bg-input);
+      }
+
+      /* 範囲 / 中間スライダー：縦積み＆指で掴みやすいハンドル */
+      .range-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+      }
+
+      .range-mode-group {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .range-mode-btn {
+        height: 34px;
+        padding: 0 14px;
+        font-size: 12px;
+      }
+
+      .range-val {
+        font-size: 14px;
+      }
+
+      .range-track-wrap {
+        flex: none;
+        width: 100%;
+        height: 44px;
+        padding: 0 12px;
+      }
+
+      .range-track {
+        height: 12px;
+      }
+
+      .range-handle {
+        width: 22px;
+        height: 28px;
+      }
+
+      .range-handle.mid-diamond {
+        width: 22px;
+        height: 22px;
+      }
+
+      /* 連符グリッド操作部＆現状追従ストリップ */
+      .morph-live-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding-top: 8px;
+      }
+
+      .ratio-grid-ctrl {
+        width: 100%;
+        gap: 6px;
+      }
+
+      .ratio-grid-toggle {
+        min-height: 34px;
+        padding: 0 10px;
+        font-size: 11.5px;
+      }
+
+      .ratio-grid-select {
+        height: 34px;
+        padding: 0 8px;
+        font-size: 11.5px;
+      }
+
+      .ratio-grid-max-wrap {
+        height: 34px;
+        padding: 0 8px;
+        font-size: 11px;
+      }
+
+      .ratio-grid-max-chip {
+        min-width: 30px;
+        height: 28px;
+        font-size: 12.5px;
+      }
+
+      .ratio-grid-step-info {
+        display: inline-flex;
+        align-items: center;
+        height: 34px;
+        padding: 0 8px;
+        font-size: 11px;
+      }
+
+      .live-ratio-strip {
+        width: 100%;
+        min-height: 36px;
+        padding: 6px 10px;
+        gap: 6px 8px;
+      }
+
+      .live-ratio-value {
+        font-size: 14px;
+      }
+
+      .live-ratio-tick {
+        font-size: 11.5px;
+      }
+
+      /* SUB レーン */
+      .sub-header-inline {
+        justify-content: flex-start;
+        padding: 7px 12px;
+      }
+
+      .sub-title-label {
+        font-size: 12px;
+        min-height: 26px;
+      }
+
+      .sub-title-label input {
+        width: 16px;
+        height: 16px;
+      }
+
+      .sub-body {
+        padding: 8px 10px 10px 10px;
+        gap: 8px 10px;
+      }
+
+      .sub-chips-wrap {
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+
+      .sub-chips-wrap .scrub-chip {
+        height: 34px;
+        min-width: 32px;
+        font-size: 16px;
+        padding: 0 6px;
+        background-color: var(--bg-input);
+        border-radius: 3px;
+      }
+
+      .sub-ctrl-item {
+        font-size: 11px;
+        gap: 6px;
+      }
+
+      #subOffsetChip {
+        height: 32px !important;
+        min-width: 32px;
+        font-size: 14px !important;
+        background-color: var(--bg-input);
+        border-radius: 3px;
+      }
+
+      .sub-calc-text {
+        flex-basis: 100%;
+        margin-left: 0;
+        font-size: 10.5px;
+      }
+
+      /* PREVIEW レーン：ヘッダー操作を横並びタップ対応へ */
+      .lane-grid .lane-header {
+        padding: 8px 10px;
+      }
+
+      .preview-title-block {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .preview-current-badge {
+        padding: 3px 8px;
+        gap: 6px;
+      }
+
+      .preview-current-val {
+        font-size: 11.5px;
+      }
+
+      .lane-grid .lane-meta {
+        order: 1;
+      }
+
+      .layer-stack {
+        order: 2;
+        flex-direction: row;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        width: 100%;
+      }
+
+      .layer-card {
+        flex: 1 1 0;
+        min-height: 36px;
+        padding: 4px 8px;
+        justify-content: center;
+        background-color: var(--bg-canvas);
+        border-radius: 2px;
+      }
+
+      .layer-mute-btn {
+        width: 26px;
+        height: 26px;
+        font-size: 10px;
+      }
+
+      .layer-all-btn {
+        width: auto;
+        min-width: 52px;
+        height: 36px;
+        padding: 0 12px;
+        text-align: center;
+        border-left: none;
+        border-bottom: 2px solid transparent;
+        background-color: var(--bg-canvas);
+        border-radius: 2px;
+        font-size: 11px;
+      }
+
+      .layer-all-btn.active {
+        border-bottom-color: var(--col-lfo);
+      }
+
+      .lane-grid .canvas-wrap {
+        height: 200px;
+      }
+
+      /* LFO レーン：波形・周期・深さを横並びバーへ */
+      .lane-lfo .lane-header {
+        padding: 8px 10px;
+      }
+
+      .lfo-controls {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        width: 100%;
+      }
+
+      .lfo-ctrl-row {
+        flex: 1 1 112px;
+        flex-direction: row;
+        align-items: center;
+        gap: 6px;
+        height: 36px;
+        padding: 0 8px;
+        background-color: var(--bg-canvas);
+        border: 1px solid var(--border-subtle);
+        border-radius: 2px;
+      }
+
+      .lfo-ctrl-row label {
+        font-size: 10.5px;
+        white-space: nowrap;
+      }
+
+      .lfo-ctrl-row select {
+        height: 32px;
+        border-bottom: none;
+        font-size: 12px;
+      }
+
+      .lfo-scrub-bar {
+        flex: 1 1 88px;
+        height: 36px;
+        padding: 0 8px;
+        background-color: var(--bg-canvas);
+        border: 1px solid var(--border-subtle);
+        border-radius: 2px;
+        font-size: 11px;
+      }
+
+      .lfo-scrub-val {
+        font-size: 13px;
+      }
+
+      .lane-lfo .canvas-wrap {
+        height: 150px;
+      }
+
+      /* インスペクター：スマホでは3グリッドを縦1列全幅にして潰れを防止 */
+      .inspector-footer {
+        padding: 10px;
+        gap: 8px;
+      }
+
+      .inspector-footer .status-preview-badge {
+        min-height: 40px;
+        padding: 8px 10px;
+        font-size: 15px;
+      }
+
+      .ratio-grids-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 8px;
+      }
+
+      .ratio-grid-row {
+        padding: 6px 8px;
+        gap: 3px;
+      }
+
+      .rg-label {
+        font-size: 11px;
+      }
+
+      .rg-micro-tag {
+        font-size: 9px;
+        padding: 1px 4px;
+      }
+
+      .rg-ratio {
+        font-size: 14px;
+      }
+
+      .row-current .rg-ratio {
+        font-size: 15px;
+      }
+
+      .rg-sub {
+        font-size: 10.5px;
+      }
+
+      .rg-tick {
+        font-size: 10px;
+      }
+
+      .tuplet-conv-line {
+        padding: 6px 8px;
+        font-size: 10.5px;
+      }
+
+      .inspector-footer-actions {
+        gap: 10px;
+      }
+
+      .inspector-footer .tb-btn-play,
+      .inspector-footer .tb-btn-export {
+        height: 46px;
+        font-size: 14px;
+      }
+
+      .insp-header {
+        height: 38px;
+        padding: 0 10px;
+      }
+
+      .insp-table-wrap {
+        max-height: 260px;
+      }
+
+      .tick-table {
+        font-size: 11px;
+      }
+
+      .tick-table thead th,
+      .tick-table td {
+        padding: 7px 8px;
+      }
+    }
   </style>
 </head>
 <body>
