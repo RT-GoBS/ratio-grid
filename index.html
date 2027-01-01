@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>比率MIDIアプリ v9 — Ratio MIDI Sequencer</title>
+  <title>比率MIDIアプリ v10 — Ratio MIDI Sequencer</title>
   <style>
     /* =====================================================================
        デザインシステム：シック・マット・エディトリアル
@@ -1746,6 +1746,7 @@
     /* タッチドラッグ対象要素のみスクロール・選択を抑止（ページ全体のスクロールは妨げない） */
     .scrub-chip,
     .seg-pm-handle,
+    #gridCanvas,
     #lfoCanvas,
     .range-track-wrap,
     .range-track,
@@ -4690,6 +4691,139 @@
           gridCtx.stroke();
         }
       }
+
+      // =====================================================================
+      // Canvas: プレビュー（gridCanvas）のポインター操作（v10で復活：v4の実装をPointer Eventsへ移植）
+      // 0. R1レーン：クリックでサブ基準の対象区間を選択
+      // 1. SUBレーン：クリックでSUBフォーカス／横ドラッグで起点シフト
+      // 2. VELレーン：クリック＆なぞり描きでベロシティをポインタ位置に直接セット
+      // 3. VELレーン上のホイール：カーソル下ノートのベロシティを増減
+      // =====================================================================
+      function findVelNoteAt(clientX) {
+        const rect = gridCanvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const lay = getGridLayout(rect.width, rect.height);
+        const innerW = rect.width - lay.padL - lay.padR;
+        const tick = ((x - lay.padL) / innerW) * totalLoopTicks;
+        let best = null;
+        let bestDist = Infinity;
+        for (const n of computedNotes) {
+          if (state.focusLayer !== 'all' && n.layer !== state.focusLayer) continue;
+          const d = Math.abs(n.start - tick);
+          if (d < bestDist) {
+            bestDist = d;
+            best = n;
+          }
+        }
+        return best;
+      }
+
+      gridCanvas.addEventListener('wheel', (e) => {
+        const rect = gridCanvas.getBoundingClientRect();
+        const y = e.clientY - rect.top;
+        const lay = getGridLayout(rect.width, rect.height);
+        if (y >= lay.velY) {
+          e.preventDefault();
+          const note = findVelNoteAt(e.clientX);
+          if (!note) return;
+          const inc = (e.deltaY < 0 ? 1 : -1) * (e.shiftKey ? 1 : 6);
+          const nextVel = Math.max(1, Math.min(127, note.vel + inc));
+          if (note.layer === 'r1') state.velocitiesR1[note.index] = nextVel;
+          else state.velocitiesSub[note.index] = nextVel;
+          updateAll();
+        }
+      }, { passive: false });
+
+      gridCanvas.addEventListener('pointerdown', (e) => {
+        if (!isPrimaryDragStart(e)) return;
+        const rect = gridCanvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const lay = getGridLayout(rect.width, rect.height);
+        // 0. R1ノートレーン：クリックで対象区間を選択（サブ基準の選択対象・起点にも連動）
+        if (y >= lay.r1Y && y < lay.subY) {
+          const innerW = rect.width - lay.padL - lay.padR;
+          const clickTick = ((x - lay.padL) / innerW) * totalLoopTicks;
+          const hit = computedNotes.find((n) =>
+            n.layer === 'r1' && clickTick >= n.start && clickTick <= n.start + n.len
+          );
+          if (hit) {
+            state.selectedR1Index = hit.segIndex % Math.max(1, state.r1.length);
+            state.focusLayer = 'sub';
+            const chip = document.getElementById('subOffsetChip');
+            if (chip) chip.textContent = String(state.subOffset);
+            updateLayerUI();
+            updateAll();
+          }
+          return;
+        }
+        // 1. サブ基準ノートレーン：クリックでSUBフォーカス／横ドラッグで起点シフト（連続ON時は-1〜0）
+        if (y >= lay.subY && y < lay.velY && state.subEnabled) {
+          e.preventDefault();
+          hideTooltip();
+          state.focusLayer = 'sub';
+          updateLayerUI();
+          const pointerId = e.pointerId;
+          const startX = e.clientX;
+          const startOffset = state.subOffset;
+          const minOff = state.continuous ? -1 : -Math.max(1, state.sub.length - 1);
+          const maxOff = state.continuous ? 0 : Math.max(1, state.sub.length - 1);
+          const onMove = (mv) => {
+            if (mv.pointerId !== pointerId) return;
+            const dx = mv.clientX - startX;
+            const next = Math.max(minOff, Math.min(maxOff, startOffset + Math.round(dx / 28)));
+            if (next !== state.subOffset) {
+              state.subOffset = next;
+              document.getElementById('subOffsetChip').textContent = state.subOffset;
+              updateAll();
+            }
+          };
+          const onEnd = (ev) => {
+            if (ev.pointerId !== pointerId) return;
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onEnd);
+            window.removeEventListener('pointercancel', onEnd);
+          };
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onEnd);
+          window.addEventListener('pointercancel', onEnd);
+          return;
+        }
+
+        // 2. VEL欄：クリック＆なぞり描きで一括編集
+        if (y < lay.velY) return;
+        e.preventDefault();
+        hideTooltip();
+
+        const applyAt = (ev) => {
+          const note = findVelNoteAt(ev.clientX);
+          if (!note) return;
+          const r = gridCanvas.getBoundingClientRect();
+          const l = getGridLayout(r.width, r.height);
+          const localY = ev.clientY - r.top - l.velY;
+          const ratio = 1 - Math.max(0, Math.min(1, localY / (l.velH - 4)));
+          const nextVel = Math.max(1, Math.min(127, Math.round(ratio * 127)));
+          if (note.layer === 'r1') state.velocitiesR1[note.index] = nextVel;
+          else state.velocitiesSub[note.index] = nextVel;
+          updateAll();
+        };
+
+        applyAt(e);
+        const pointerId = e.pointerId;
+        const onMove = (mv) => {
+          if (mv.pointerId !== pointerId) return;
+          applyAt(mv);
+        };
+        const onEnd = (ev) => {
+          if (ev.pointerId !== pointerId) return;
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onEnd);
+          window.removeEventListener('pointercancel', onEnd);
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onEnd);
+        window.addEventListener('pointercancel', onEnd);
+      });
 
       // =====================================================================
       // Canvas: 下段LFO
